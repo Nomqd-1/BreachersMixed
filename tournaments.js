@@ -3,6 +3,7 @@
 const ACCOUNTS_KEY = "breachers-scrim-accounts";
 const SESSION_KEY = "breachers-scrim-session";
 const TOURNAMENTS_KEY = "breachers-scrim-tournaments";
+const TOURNAMENT_ENTRIES_KEY = "breachers-scrim-tournament-entries";
 const OWNER_ACCOUNT = "lab";
 
 function readStorage(key, fallback) {
@@ -95,10 +96,10 @@ function renderCreatedTournaments() {
     details.append(format, date);
 
     const button = document.createElement("button");
-    button.className = "event-button";
+    button.className = "event-button tournament-register-button";
     button.type = "button";
-    button.disabled = true;
-    button.append(document.createTextNode("Details coming soon "), document.createTextNode("↗"));
+    button.dataset.tournamentId = tournament.id;
+    button.append(document.createTextNode(currentAccount ? "Register for tournament " : "Sign in to register "), document.createTextNode("↗"));
 
     info.append(label, title, description, details, button);
     card.append(art, info);
@@ -106,11 +107,60 @@ function renderCreatedTournaments() {
   });
 }
 
+function renderTournamentRegistration() {
+  let entries;
+  try {
+    entries = readStorage(TOURNAMENT_ENTRIES_KEY, []);
+  } catch (_) {
+    entries = [];
+  }
+  if (!Array.isArray(entries)) entries = [];
+
+  document.querySelectorAll(".tournament-register-button").forEach((button) => {
+    const tournamentId = button.dataset.tournamentId;
+    const isRegistered = Boolean(currentAccount && entries.some((entry) => entry.accountName === activeName && entry.tournamentId === tournamentId));
+
+    button.replaceChildren();
+    if (!currentAccount) {
+      button.append(document.createTextNode("Sign in to register "), document.createTextNode("↗"));
+      button.setAttribute("aria-label", "Sign in before registering for this tournament");
+    } else if (isRegistered) {
+      button.append(document.createTextNode("Registered ✓"));
+    } else {
+      button.append(document.createTextNode("Register for tournament "), document.createTextNode("↗"));
+    }
+
+    button.onclick = () => {
+      if (!currentAccount) {
+        window.location.href = "queue.html";
+        return;
+      }
+
+      const nextEntries = isRegistered
+        ? entries.filter((entry) => !(entry.accountName === activeName && entry.tournamentId === tournamentId))
+        : [...entries, { accountName: activeName, tournamentId }];
+
+      try {
+        localStorage.setItem(TOURNAMENT_ENTRIES_KEY, JSON.stringify(nextEntries));
+        entries = nextEntries;
+        renderTournamentRegistration();
+      } catch (_) {
+        button.append(document.createTextNode(" — Could not save registration"));
+      }
+    };
+  });
+}
+
 window.addEventListener("storage", (event) => {
-  if (event.key === TOURNAMENTS_KEY) renderCreatedTournaments();
+  if (event.key === TOURNAMENTS_KEY) {
+    renderCreatedTournaments();
+    renderTournamentRegistration();
+  }
+  if (event.key === TOURNAMENT_ENTRIES_KEY) renderTournamentRegistration();
 });
 
-window.addEventListener("focus", renderCreatedTournaments);
-window.addEventListener("pageshow", renderCreatedTournaments);
+window.addEventListener("focus", () => { renderCreatedTournaments(); renderTournamentRegistration(); });
+window.addEventListener("pageshow", () => { renderCreatedTournaments(); renderTournamentRegistration(); });
 
 renderCreatedTournaments();
+renderTournamentRegistration();

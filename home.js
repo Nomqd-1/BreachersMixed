@@ -4,6 +4,7 @@ const ACCOUNTS_KEY = "breachers-scrim-accounts";
 const SESSION_KEY = "breachers-scrim-session";
 const QUEUE_KEY = "breachers-scrim-queue";
 const OWNER_ACCOUNT = "lab";
+const GUEST_KEY = "breachers-scrim-guest";
 
 function readStorage(key, fallback) {
   try {
@@ -18,7 +19,8 @@ function readSession() {
   try { return (sessionStorage.getItem(SESSION_KEY) || "").toLowerCase(); } catch (_) { return ""; }
 }
 
-const accounts = readStorage(ACCOUNTS_KEY, {});
+let accounts = readStorage(ACCOUNTS_KEY, {});
+accounts = accounts && typeof accounts === "object" && !Array.isArray(accounts) ? accounts : {};
 const activeName = readSession();
 const currentAccount = accounts && typeof accounts === "object" ? accounts[activeName] : null;
 
@@ -53,4 +55,243 @@ if (stripPlayers) {
   const queue = readStorage(QUEUE_KEY, []);
   const count = Array.isArray(queue) ? queue.length : 0;
   stripPlayers.innerHTML = `${String(count).padStart(2, "0")}<span>/10</span>`;
+}
+
+const homeModal = document.getElementById("home-auth-modal");
+const homeChoice = document.getElementById("home-auth-choice");
+const homeRegisterForm = document.getElementById("home-register-form");
+const homeLoginForm = document.getElementById("home-login-form");
+const homeMessage = document.getElementById("home-auth-message");
+const homeProfileView = document.getElementById("home-profile-view");
+const homeProfileAvatar = document.getElementById("home-profile-avatar");
+const homeProfileName = document.getElementById("home-profile-name");
+const homeProfileTracker = document.getElementById("home-profile-tracker");
+const homeProfileEmail = document.getElementById("home-profile-email");
+
+function saveAccounts(nextAccounts) {
+  try {
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(nextAccounts));
+    accounts = nextAccounts;
+    return true;
+  } catch (_) {
+    if (homeMessage) homeMessage.textContent = "Could not save the account. Check browser storage settings.";
+    return false;
+  }
+}
+
+function setSession(accountName) {
+  try {
+    if (accountName) sessionStorage.setItem(SESSION_KEY, accountName);
+    else sessionStorage.removeItem(SESSION_KEY);
+    return true;
+  } catch (_) {
+    if (homeMessage) homeMessage.textContent = "Could not start the session. Check browser storage settings.";
+    return false;
+  }
+}
+
+function validateTrackerUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" &&
+      (url.hostname === "breacherstracker.com" || url.hostname === "www.breacherstracker.com") &&
+      url.pathname.split("/").filter(Boolean).length > 0;
+  } catch (_) {
+    return false;
+  }
+}
+
+function bytesToHex(bytes) {
+  return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function hashPassword(password, saltHex) {
+  if (!window.crypto?.subtle) throw new Error("Secure account storage is unavailable in this browser context.");
+  const salt = saltHex
+    ? new Uint8Array(saltHex.match(/.{2}/g).map((part) => parseInt(part, 16)))
+    : window.crypto.getRandomValues(new Uint8Array(16));
+  const key = await window.crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await window.crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 210000, hash: "SHA-256" }, key, 256);
+  return { salt: bytesToHex(salt), hash: bytesToHex(bits) };
+}
+
+function showHomeAuthView(view) {
+  if (homeChoice) homeChoice.hidden = view !== "choice";
+  if (homeRegisterForm) homeRegisterForm.hidden = view !== "register";
+  if (homeLoginForm) homeLoginForm.hidden = view !== "login";
+  if (homeProfileView) homeProfileView.hidden = view !== "profile";
+  if (homeMessage) homeMessage.textContent = "";
+
+  if (view === "profile" && currentAccount) {
+    if (homeProfileName) homeProfileName.textContent = currentAccount.name;
+    if (homeProfileTracker) homeProfileTracker.href = currentAccount.trackerUrl || "#";
+    if (homeProfileEmail) homeProfileEmail.textContent = currentAccount.email || "No email linked";
+    if (homeProfileAvatar) {
+      homeProfileAvatar.replaceChildren();
+      if (typeof currentAccount.avatar === "string" && /^data:image\/(?:png|jpeg|webp);base64,/i.test(currentAccount.avatar)) {
+        const image = document.createElement("img");
+        image.className = "avatar-image";
+        image.src = currentAccount.avatar;
+        image.alt = "";
+        homeProfileAvatar.append(image);
+      } else {
+        homeProfileAvatar.textContent = String(currentAccount.name || "?").slice(0, 2).toUpperCase();
+      }
+    }
+  }
+}
+
+function openHomeAuthModal(view = "choice") {
+  if (!homeModal) return;
+  homeModal.hidden = false;
+  document.body.classList.add("auth-modal-open");
+  document.getElementById("home-profile-button")?.setAttribute("aria-expanded", "true");
+  showHomeAuthView(view);
+  window.setTimeout(() => {
+    const first = view === "register"
+      ? document.getElementById("home-register-name")
+      : view === "login"
+        ? document.getElementById("home-login-name")
+        : document.getElementById("home-show-register");
+    if (first) first.focus({ preventScroll: true });
+  }, 0);
+}
+
+function closeHomeAuthModal() {
+  if (!homeModal) return;
+  homeModal.hidden = true;
+  document.body.classList.remove("auth-modal-open");
+  document.getElementById("home-profile-button")?.setAttribute("aria-expanded", "false");
+}
+
+let isGuest = false;
+try { isGuest = sessionStorage.getItem(GUEST_KEY) === "true"; } catch (_) {}
+
+document.getElementById("home-show-register")?.addEventListener("click", () => showHomeAuthView("register"));
+document.getElementById("home-show-login")?.addEventListener("click", () => showHomeAuthView("login"));
+document.querySelectorAll("[data-home-auth-back]").forEach((button) => button.addEventListener("click", () => showHomeAuthView("choice")));
+
+document.getElementById("home-continue-guest")?.addEventListener("click", () => {
+  isGuest = true;
+  try { sessionStorage.setItem(GUEST_KEY, "true"); } catch (_) {}
+  closeHomeAuthModal();
+});
+
+document.getElementById("home-auth-modal-close")?.addEventListener("click", () => {
+  isGuest = true;
+  try { sessionStorage.setItem(GUEST_KEY, "true"); } catch (_) {}
+  closeHomeAuthModal();
+});
+
+homeModal?.addEventListener("click", (event) => {
+  if (event.target === homeModal) {
+    isGuest = true;
+    try { sessionStorage.setItem(GUEST_KEY, "true"); } catch (_) {}
+    closeHomeAuthModal();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && homeModal && !homeModal.hidden) {
+    isGuest = true;
+    try { sessionStorage.setItem(GUEST_KEY, "true"); } catch (_) {}
+    closeHomeAuthModal();
+  }
+});
+
+homeRegisterForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const data = new FormData(homeRegisterForm);
+  const name = String(data.get("accountName") || "").trim();
+  const password = String(data.get("password") || "");
+  const trackerUrl = String(data.get("trackerUrl") || "").trim();
+  const email = String(data.get("email") || "").trim().toLowerCase();
+  const accountKey = name.toLowerCase();
+
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) {
+    homeMessage.textContent = "Use 3–20 letters, numbers, or underscores for your account name.";
+    return;
+  }
+  if (password.length < 10) {
+    homeMessage.textContent = "Choose a password with at least 10 characters.";
+    return;
+  }
+  if (!validateTrackerUrl(trackerUrl)) {
+    homeMessage.textContent = "Enter a valid Breachers Tracker HTTPS profile link.";
+    return;
+  }
+  if (accounts[accountKey]) {
+    homeMessage.textContent = "That account name is already registered in this browser.";
+    return;
+  }
+
+  try {
+    const passwordData = await hashPassword(password);
+    const nextAccounts = { ...accounts, [accountKey]: { name, trackerUrl, email, ...passwordData } };
+    if (!saveAccounts(nextAccounts)) return;
+    if (!setSession(accountKey)) return;
+    isGuest = false;
+    try { sessionStorage.removeItem(GUEST_KEY); } catch (_) {}
+    if (typeof window.location.reload === "function") window.location.reload();
+  } catch (error) {
+    homeMessage.textContent = error.message || "Could not create the account.";
+  }
+});
+
+homeLoginForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const data = new FormData(homeLoginForm);
+  const name = String(data.get("accountName") || "").trim();
+  const password = String(data.get("password") || "");
+  const accountKey = name.toLowerCase();
+  const account = accounts[accountKey];
+
+  if (!account) {
+    homeMessage.textContent = "No account with that name exists in this browser.";
+    return;
+  }
+
+  try {
+    const passwordData = await hashPassword(password, account.salt);
+    if (passwordData.hash !== account.hash) {
+      homeMessage.textContent = "That password doesn’t match this local account.";
+      return;
+    }
+    if (!setSession(accountKey)) return;
+    isGuest = false;
+    try { sessionStorage.removeItem(GUEST_KEY); } catch (_) {}
+    window.location.reload();
+  } catch (error) {
+    homeMessage.textContent = error.message || "Could not sign in.";
+  }
+});
+
+document.getElementById("home-profile-button")?.addEventListener("click", () => {
+  openHomeAuthModal(currentAccount ? "profile" : "choice");
+});
+
+document.getElementById("home-sign-out")?.addEventListener("click", () => {
+  setSession("");
+  try { sessionStorage.removeItem(GUEST_KEY); } catch (_) {}
+  window.location.reload();
+});
+
+if (!currentAccount && !isGuest) openHomeAuthModal("choice");
+if (currentAccount) {
+  homeProfileView.hidden = false;
+  if (homeProfileAvatar) {
+    homeProfileAvatar.replaceChildren();
+    if (typeof currentAccount.avatar === "string" && /^data:image\/(?:png|jpeg|webp);base64,/i.test(currentAccount.avatar)) {
+      const image = document.createElement("img");
+      image.className = "avatar-image";
+      image.src = currentAccount.avatar;
+      image.alt = "";
+      homeProfileAvatar.append(image);
+    } else {
+      homeProfileAvatar.textContent = String(currentAccount.name || "").slice(0, 2).toUpperCase();
+    }
+  }
+  if (homeProfileName) homeProfileName.textContent = currentAccount.name || "";
+  if (homeProfileTracker) homeProfileTracker.textContent = currentAccount.trackerUrl || "";
+  if (homeProfileEmail) homeProfileEmail.textContent = currentAccount.email || "";
 }

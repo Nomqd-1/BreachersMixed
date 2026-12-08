@@ -73,34 +73,6 @@
               <div class="join-card-top"><span class="join-icon">↗</span><span class="card-kicker">YOUR MOVE</span></div>
               <div class="prototype-warning"><strong>LOCAL PROTOTYPE</strong><span>Accounts and queue data stay in this browser. Email is not verified. Don’t reuse a real password.</span></div>
               <div id="auth-views">
-                <div id="auth-choice">
-                  <h3>Make it<br>official.</h3>
-                  <p>Create a local profile before joining the queue.</p>
-                  <div class="auth-actions">
-                    <button class="button button-primary" id="show-register" type="button">Create account <span>↗</span></button>
-                    <button class="text-button" id="show-login" type="button">Already registered? Sign in</button>
-                  </div>
-                </div>
-                <form id="register-form" class="auth-form" hidden>
-                  <div class="auth-form-heading"><h3>Create account</h3><button class="text-button back-button" type="button" data-auth-back>Back</button></div>
-                  <label for="register-name">ACCOUNT NAME</label>
-                  <input id="register-name" name="accountName" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="e.g. GhostRunner" autocomplete="username" required>
-                  <label for="register-password">PASSWORD <span>10+ CHARACTERS</span></label>
-                  <input id="register-password" name="password" type="password" minlength="10" autocomplete="new-password" required>
-                  <label for="register-tracker">BREACHERS TRACKER PROFILE LINK</label>
-                  <input id="register-tracker" name="trackerUrl" type="url" placeholder="https://breacherstracker.com/player/..." autocomplete="url" required>
-                  <label for="register-email">EMAIL <span>OPTIONAL — CAN LINK LATER</span></label>
-                  <input id="register-email" name="email" type="email" maxlength="254" placeholder="you@example.com" autocomplete="email">
-                  <button class="button button-primary join-button" type="submit">Create local account <span>↗</span></button>
-                </form>
-                <form id="login-form" class="auth-form" hidden>
-                  <div class="auth-form-heading"><h3>Welcome back</h3><button class="text-button back-button" type="button" data-auth-back>Back</button></div>
-                  <label for="login-name">ACCOUNT NAME</label>
-                  <input id="login-name" name="accountName" type="text" maxlength="20" autocomplete="username" required>
-                  <label for="login-password">PASSWORD</label>
-                  <input id="login-password" name="password" type="password" autocomplete="current-password" required>
-                  <button class="button button-primary join-button" type="submit">Sign in <span>↗</span></button>
-                </form>
                 <div id="account-view" hidden>
                   <div class="auth-form-heading"><h3>Your profile</h3><button class="text-button" id="sign-out" type="button">Sign out</button></div>
                   <div class="account-summary">
@@ -118,11 +90,56 @@
                   <button class="leave-button" id="leave-button" type="button" hidden>Leave this queue</button>
                 </div>
               </div>
-              <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
               <div class="join-footnote"><span>✦</span> Prototype only: no secure server or email verification is connected.</div>
             </aside>
           </div>
         </section>
+
+        <div class="auth-modal" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" hidden>
+          <div class="auth-modal-dialog">
+            <div class="auth-modal-banner">
+              <div><span>BREACHERS SCRIM ORG</span><strong id="auth-modal-title">Join the community</strong></div>
+              <button class="auth-modal-close" id="auth-modal-close" type="button" aria-label="Close account popup">×</button>
+            </div>
+
+            <div class="auth-modal-body">
+              <div id="auth-choice">
+                <div class="auth-modal-kicker">ACCOUNT REQUIRED</div>
+                <h3>Sign up to join.<br><span>Play as a guest to browse.</span></h3>
+                <p>Create a local account before queuing or registering for tournaments.</p>
+                <div class="auth-modal-actions">
+                  <button class="button button-primary" id="show-register" type="button">Create account <span>↗</span></button>
+                  <button class="button auth-modal-secondary" id="show-login" type="button">Sign in <span>↗</span></button>
+                  <button class="auth-guest-button" id="continue-as-guest" type="button">Continue as guest</button>
+                </div>
+              </div>
+
+              <form id="register-form" class="auth-modal-form" hidden>
+                <div class="auth-modal-form-heading"><h3>Create account</h3><button class="text-button" type="button" data-auth-back>Back</button></div>
+                <label for="register-name">ACCOUNT NAME</label>
+                <input id="register-name" name="accountName" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="e.g. GhostRunner" autocomplete="username" required>
+                <label for="register-password">PASSWORD <span>10+ CHARACTERS</span></label>
+                <input id="register-password" name="password" type="password" minlength="10" autocomplete="new-password" required>
+                <label for="register-tracker">BREACHERS TRACKER PROFILE LINK</label>
+                <input id="register-tracker" name="trackerUrl" type="url" placeholder="https://breacherstracker.com/player/..." autocomplete="url" required>
+                <label for="register-email">EMAIL <span>OPTIONAL</span></label>
+                <input id="register-email" name="email" type="email" maxlength="254" placeholder="you@example.com" autocomplete="email">
+                <button class="button button-primary join-button" type="submit">Create local account <span>↗</span></button>
+              </form>
+
+              <form id="login-form" class="auth-modal-form" hidden>
+                <div class="auth-modal-form-heading"><h3>Welcome back</h3><button class="text-button" type="button" data-auth-back>Back</button></div>
+                <label for="login-name">ACCOUNT NAME</label>
+                <input id="login-name" name="accountName" type="text" maxlength="20" autocomplete="username" required>
+                <label for="login-password">PASSWORD</label>
+                <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+                <button class="button button-primary join-button" type="submit">Sign in <span>↗</span></button>
+              </form>
+
+              <p class="auth-modal-message" id="form-message" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
       </main>
 
       <footer class="site-footer">

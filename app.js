@@ -6,6 +6,7 @@ const SESSION_KEY = "breachers-scrim-session";
 const MATCH_KEY = "breachers-scrim-match";
 const TOURNAMENTS_KEY = "breachers-scrim-tournaments";
 const BANNED_KEY = "breachers-scrim-banned";
+const GUEST_KEY = "breachers-scrim-guest";
 const MAX_PLAYERS = 10;
 const MATCH_START_COUNT = 2;
 const OWNER_ACCOUNT = "lab";
@@ -56,6 +57,9 @@ const profileMessage = document.getElementById("profile-message");
 const editProfileButton = document.getElementById("edit-profile");
 const cancelProfileEditButton = document.getElementById("cancel-profile-edit");
 const controlPanelLink = document.getElementById("control-panel-link");
+const authModal = document.getElementById("auth-modal");
+const authModalClose = document.getElementById("auth-modal-close");
+const continueAsGuestButton = document.getElementById("continue-as-guest");
 let pendingAvatar = null;
 let pendingBanner = null;
 
@@ -111,7 +115,7 @@ function readAccounts() {
 }
 
 let accounts = readAccounts();
-let activeAccountName = readSession();
+let activeAccountName = readSession().toLowerCase();
 let activeTab = "queue";
 let previousTab = "queue";
 function normalizeQueue(entries) {
@@ -279,11 +283,24 @@ function closeProfile() {
 }
 
 function showAuthView(view) {
-  authChoice.hidden = view !== "choice";
-  registerForm.hidden = view !== "register";
-  loginForm.hidden = view !== "login";
-  accountView.hidden = view !== "account";
+  if (authChoice) authChoice.hidden = view !== "choice";
+  if (registerForm) registerForm.hidden = view !== "register";
+  if (loginForm) loginForm.hidden = view !== "login";
+  if (accountView) accountView.hidden = view !== "account";
   showMessage("");
+}
+
+function openAuthModal(view = "choice") {
+  if (!authModal) return;
+  authModal.hidden = false;
+  document.body.classList.add("auth-modal-open");
+  showAuthView(view);
+}
+
+function closeAuthModal() {
+  if (!authModal) return;
+  authModal.hidden = true;
+  document.body.classList.remove("auth-modal-open");
 }
 
 function renderAccount() {
@@ -626,9 +643,47 @@ document.querySelectorAll("[data-go-tab]").forEach((button) => {
   });
 });
 
-document.getElementById("show-register").addEventListener("click", () => showAuthView("register"));
-document.getElementById("show-login").addEventListener("click", () => showAuthView("login"));
+if (document.getElementById("show-register")) document.getElementById("show-register").addEventListener("click", () => showAuthView("register"));
+if (document.getElementById("show-login")) document.getElementById("show-login").addEventListener("click", () => showAuthView("login"));
 document.querySelectorAll("[data-auth-back]").forEach((button) => button.addEventListener("click", () => showAuthView("choice")));
+
+if (continueAsGuestButton) continueAsGuestButton.addEventListener("click", () => {
+  isGuest = true;
+  try { sessionStorage.setItem(GUEST_KEY, "true"); } catch (_) {}
+  closeAuthModal();
+  showAuthView("choice");
+  showMessage("Guest mode enabled. You can browse, but queueing and tournament registration require an account.");
+  renderQueue();
+});
+
+if (authModalClose) authModalClose.addEventListener("click", () => {
+  if (!currentAccount) {
+    isGuest = true;
+    try { sessionStorage.setItem(GUEST_KEY, "true"); } catch (_) {}
+  }
+  closeAuthModal();
+  renderQueue();
+});
+
+if (authModal) authModal.addEventListener("click", (event) => {
+  if (event.target === authModal && !currentAccount) {
+    isGuest = true;
+    try { sessionStorage.setItem(GUEST_KEY, "true"); } catch (_) {}
+    closeAuthModal();
+    renderQueue();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && authModal && !authModal.hidden) {
+    if (!currentAccount) {
+      isGuest = true;
+      try { sessionStorage.setItem(GUEST_KEY, "true"); } catch (_) {}
+    }
+    closeAuthModal();
+    renderQueue();
+  }
+});
 
 registerForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -671,7 +726,10 @@ registerForm.addEventListener("submit", async (event) => {
     }
     activeAccountName = accountKey;
     registerForm.reset();
+    isGuest = false;
+    try { sessionStorage.removeItem(GUEST_KEY); } catch (_) {}
     renderAccount();
+    closeAuthModal();
     showMessage("Account created in this browser. You can now join the queue.");
   } catch (error) {
     showAuthError(error);
@@ -707,7 +765,10 @@ loginForm.addEventListener("submit", async (event) => {
     if (!setSession(accountKey)) return;
     activeAccountName = accountKey;
     loginForm.reset();
+    isGuest = false;
+    try { sessionStorage.removeItem(GUEST_KEY); } catch (_) {}
     renderAccount();
+    closeAuthModal();
     showMessage("Signed in to your local account.");
   } catch (error) {
     showAuthError(error);
@@ -725,7 +786,7 @@ emailForm.addEventListener("submit", (event) => {
   currentAccount.email = email;
   accounts[activeAccountName] = currentAccount;
   if (!saveStorage(ACCOUNTS_KEY, accounts)) return;
-  emailStatus.textContent = email ? "Email saved locally. This prototype does not send a verification email." : "Email removed.";
+  emailStatus.textContent = email ? "Email saved locally. This prototype does not send a verification email." : "No email linked.";
   showMessage(email ? "Email linked to your local profile." : "Email removed from your local profile.");
 });
 
@@ -841,13 +902,8 @@ joinForm.addEventListener("submit", (event) => {
   if (!saveStorage(QUEUE_KEY, nextQueue)) return;
   queue = nextQueue;
   renderQueue();
-  if (queue.length >= MATCH_START_COUNT) {
-    if (!syncMatchWithQueue(queue)) return;
-    renderQueue();
-    openMatchRoom();
-    return;
-  }
-  showMessage("You're in! Match setup opens when two players are queued.");
+  if (match) openMatchRoom();
+  syncMatchWithQueue(queue);
 });
 
 leaveButton.addEventListener("click", () => {
@@ -859,19 +915,9 @@ leaveButton.addEventListener("click", () => {
   }
   if (!saveStorage(QUEUE_KEY, nextQueue)) return;
   queue = nextQueue;
-  if (!syncMatchWithQueue(queue)) {
-    renderQueue();
-    return;
-  }
+  syncMatchWithQueue(queue);
   renderQueue();
   showMessage("You left the queue.");
-});
-
-document.getElementById("sign-out").addEventListener("click", () => {
-  if (!setSession("")) return;
-  activeAccountName = "";
-  renderAccount();
-  showMessage("Signed out. Sign in again to manage your queue spot.");
 });
 
 window.addEventListener("storage", (event) => {
@@ -883,14 +929,11 @@ window.addEventListener("storage", (event) => {
   if (event.key === ACCOUNTS_KEY) {
     accounts = readAccounts();
     currentAccount = activeAccountName ? accounts[activeAccountName] || null : null;
-    renderRoleBadge(accountRoleBadge, activeAccountName);
-    renderRoleBadge(profileRoleBadge, activeAccountName);
-    renderModeratorManager();
   }
-  if (event.key === QUEUE_KEY || event.key === MATCH_KEY) renderQueue();
-  if (event.key === TOURNAMENTS_KEY) renderCreatedTournaments();
+  renderQueue();
 });
 
 renderStandings();
 renderAccount();
 renderCreatedTournaments();
+if (!currentAccount && !isGuest) openAuthModal("choice");

@@ -40,11 +40,11 @@
           <span>Join the community</span>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="header-profile-button" href="queue.html" aria-label="Open your profile">
+        <button class="header-profile-button" id="home-profile-button" type="button" aria-label="Open your profile" aria-haspopup="dialog" aria-expanded="false">
           <span class="header-profile-avatar" id="header-profile-avatar" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.3" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 20c.7-3.1 3.1-4.8 6.5-4.8s5.8 1.7 6.5 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           </span>
-        </a>
+        </button>
       </header>
 
       <main>
@@ -180,6 +180,64 @@
             </aside>
           </div>
         </section>
+
+        <div class="auth-modal" id="home-auth-modal" role="dialog" aria-modal="true" aria-labelledby="home-auth-modal-title" hidden>
+          <div class="auth-modal-dialog">
+            <div class="auth-modal-banner">
+              <div><span>BREACHERS SCRIM ORG</span><strong id="home-auth-modal-title">Join the community</strong></div>
+              <button class="auth-modal-close" id="home-auth-modal-close" type="button" aria-label="Close account popup">×</button>
+            </div>
+            <div class="auth-modal-body">
+              <div id="home-auth-choice">
+                <div class="auth-modal-kicker">ACCOUNT REQUIRED</div>
+                <h3>Sign up to join.<br><span>Play as a guest to browse.</span></h3>
+                <p>Create a local account before queuing or registering for tournaments.</p>
+                <div class="auth-modal-actions">
+                  <button class="button button-primary" id="home-show-register" type="button">Create account <span>↗</span></button>
+                  <button class="button auth-modal-secondary" id="home-show-login" type="button">Sign in <span>↗</span></button>
+                  <button class="auth-guest-button" id="home-continue-guest" type="button">Continue as guest</button>
+                </div>
+              </div>
+
+              <form id="home-register-form" class="auth-modal-form" hidden>
+                <div class="auth-modal-form-heading"><h3>Create account</h3><button class="text-button" type="button" data-home-auth-back>Back</button></div>
+                <label for="home-register-name">ACCOUNT NAME</label>
+                <input id="home-register-name" name="accountName" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="e.g. GhostRunner" autocomplete="username" required>
+                <label for="home-register-password">PASSWORD <span>10+ CHARACTERS</span></label>
+                <input id="home-register-password" name="password" type="password" minlength="10" autocomplete="new-password" required>
+                <label for="home-register-tracker">BREACHERS TRACKER PROFILE LINK</label>
+                <input id="home-register-tracker" name="trackerUrl" type="url" placeholder="https://breacherstracker.com/player/..." autocomplete="url" required>
+                <label for="home-register-email">EMAIL <span>OPTIONAL</span></label>
+                <input id="home-register-email" name="email" type="email" maxlength="254" placeholder="you@example.com" autocomplete="email">
+                <button class="button button-primary join-button" type="submit">Create local account <span>↗</span></button>
+              </form>
+
+              <form id="home-login-form" class="auth-modal-form" hidden>
+                <div class="auth-modal-form-heading"><h3>Welcome back</h3><button class="text-button" type="button" data-home-auth-back>Back</button></div>
+                <label for="home-login-name">ACCOUNT NAME</label>
+                <input id="home-login-name" name="accountName" type="text" maxlength="20" autocomplete="username" required>
+                <label for="home-login-password">PASSWORD</label>
+                <input id="home-login-password" name="password" type="password" autocomplete="current-password" required>
+                <button class="button button-primary join-button" type="submit">Sign in <span>↗</span></button>
+              </form>
+
+              <div class="home-profile-view" id="home-profile-view" hidden>
+                <div class="home-profile-heading">
+                  <span class="home-profile-avatar" id="home-profile-avatar" aria-hidden="true"></span>
+                  <div><span>YOUR PROFILE</span><strong id="home-profile-name"></strong></div>
+                </div>
+                <div class="home-profile-details">
+                  <span>BREACHERS TRACKER</span>
+                  <a id="home-profile-tracker" href="#" target="_blank" rel="noreferrer">Open tracker profile ↗</a>
+                  <p id="home-profile-email"></p>
+                </div>
+                <button class="auth-guest-button home-sign-out" id="home-sign-out" type="button">Sign out</button>
+              </div>
+
+              <p class="auth-modal-message" id="home-auth-message" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
       </main>
 
       <footer class="site-footer">
