@@ -141,11 +141,15 @@ function showHomeAuthView(view) {
   }
 }
 
-function openHomeAuthModal(view = "choice") {
+function openHomeAuthModal(view = "choice", allowDismiss = false) {
   if (!homeModal) return;
   homeModal.hidden = false;
+  homeModal.dataset.allowDismiss = allowDismiss ? "true" : "false";
   document.body.classList.add("auth-modal-open");
   document.getElementById("home-profile-button")?.setAttribute("aria-expanded", "true");
+  const closeButton = document.getElementById("home-auth-modal-close");
+  if (closeButton) closeButton.hidden = !allowDismiss;
+
   showHomeAuthView(view);
   window.setTimeout(() => {
     const first = view === "register"
@@ -178,23 +182,17 @@ document.getElementById("home-continue-guest")?.addEventListener("click", () => 
 });
 
 document.getElementById("home-auth-modal-close")?.addEventListener("click", () => {
-  isGuest = true;
-  try { sessionStorage.setItem(GUEST_KEY, "true"); } catch (_) {}
-  closeHomeAuthModal();
+  if (homeModal?.dataset.allowDismiss === "true") closeHomeAuthModal();
 });
 
 homeModal?.addEventListener("click", (event) => {
-  if (event.target === homeModal) {
-    isGuest = true;
-    try { sessionStorage.setItem(GUEST_KEY, "true"); } catch (_) {}
+  if (event.target === homeModal && homeModal.dataset.allowDismiss === "true") {
     closeHomeAuthModal();
   }
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && homeModal && !homeModal.hidden) {
-    isGuest = true;
-    try { sessionStorage.setItem(GUEST_KEY, "true"); } catch (_) {}
+  if (event.key === "Escape" && homeModal && !homeModal.hidden && homeModal.dataset.allowDismiss === "true") {
     closeHomeAuthModal();
   }
 });
@@ -267,7 +265,7 @@ homeLoginForm?.addEventListener("submit", async (event) => {
 });
 
 document.getElementById("home-profile-button")?.addEventListener("click", () => {
-  openHomeAuthModal(currentAccount ? "profile" : "choice");
+  openHomeAuthModal(currentAccount ? "profile" : "choice", true);
 });
 
 document.getElementById("home-sign-out")?.addEventListener("click", () => {
@@ -276,7 +274,7 @@ document.getElementById("home-sign-out")?.addEventListener("click", () => {
   window.location.reload();
 });
 
-if (!currentAccount && !isGuest) openHomeAuthModal("choice");
+if (!currentAccount) openHomeAuthModal("choice", false);
 if (currentAccount) {
   homeProfileView.hidden = false;
   if (homeProfileAvatar) {
