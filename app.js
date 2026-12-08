@@ -4,6 +4,8 @@ const QUEUE_KEY = "breachers-scrim-queue";
 const ACCOUNTS_KEY = "breachers-scrim-accounts";
 const SESSION_KEY = "breachers-scrim-session";
 const MATCH_KEY = "breachers-scrim-match";
+const TOURNAMENTS_KEY = "breachers-scrim-tournaments";
+const BANNED_KEY = "breachers-scrim-banned";
 const MAX_PLAYERS = 10;
 const MATCH_START_COUNT = 2;
 const OWNER_ACCOUNT = "lab";
@@ -53,6 +55,7 @@ const profileAvatarPreview = document.getElementById("profile-avatar-preview");
 const profileMessage = document.getElementById("profile-message");
 const editProfileButton = document.getElementById("edit-profile");
 const cancelProfileEditButton = document.getElementById("cancel-profile-edit");
+const controlPanelLink = document.getElementById("control-panel-link");
 let pendingAvatar = null;
 let pendingBanner = null;
 
@@ -281,7 +284,10 @@ function showAuthView(view) {
 
 function renderAccount() {
   currentAccount = activeAccountName ? accounts[activeAccountName] || null : null;
-  renderHeaderProfile();
+  const staffRole = getAccountRole(activeAccountName);
+  if (controlPanelLink) {
+    controlPanelLink.hidden = !currentAccount || (staffRole !== "owner" && staffRole !== "moderator");
+  }
   showAuthView(currentAccount ? "account" : "choice");
   if (currentAccount) {
     document.getElementById("account-name").textContent = currentAccount.name;
@@ -387,6 +393,7 @@ function updateModeratorRole(accountName, isModerator) {
 }
 
 function renderModeratorManager() {
+  if (!roleManagement || !moderatorList) return;
   const canManage = Boolean(currentAccount && activeAccountName === OWNER_ACCOUNT);
   roleManagement.hidden = !canManage;
   if (!canManage) return;
@@ -428,9 +435,9 @@ function renderProfile() {
   profileGate.hidden = isSignedIn;
   profileCardView.hidden = !isSignedIn;
   profileForm.hidden = true;
-  roleManagementMessage.textContent = "";
+  if (roleManagementMessage) roleManagementMessage.textContent = "";
   if (!isSignedIn) {
-    roleManagement.hidden = true;
+    if (roleManagement) roleManagement.hidden = true;
     pendingBanner = null;
     profileBanner.style.removeProperty("background-image");
     return;
@@ -491,6 +498,11 @@ async function hashPassword(password, saltHex) {
 function showAuthError(error) {
   console.error("Local account operation failed.", error);
   showMessage(error.message || "Could not complete the account operation.");
+}
+
+function isAccountBanned(accountKey) {
+  const banned = readStorage(BANNED_KEY, []);
+  return Array.isArray(banned) && banned.map((name) => String(name).toLowerCase()).includes(String(accountKey).toLowerCase());
 }
 
 tabButtons.forEach((button) => {
@@ -569,6 +581,10 @@ registerForm.addEventListener("submit", async (event) => {
     showMessage("That account name is already registered in this browser.");
     return;
   }
+  if (isAccountBanned(accountKey)) {
+    showMessage("This account has been banned from using local scrim features.");
+    return;
+  }
 
   try {
     const passwordData = await hashPassword(password);
@@ -594,9 +610,17 @@ loginForm.addEventListener("submit", async (event) => {
   const name = String(data.get("accountName") || "").trim();
   const password = String(data.get("password") || "");
   const accountKey = name.toLowerCase();
+  if (isAccountBanned(accountKey)) {
+    showMessage("This local account is banned.");
+    return;
+  }
   const account = accounts[accountKey];
   if (!account) {
     showMessage("No account with that name exists in this browser.");
+    return;
+  }
+  if (isAccountBanned(accountKey)) {
+    showMessage("This account has been banned from using local scrim features.");
     return;
   }
 
@@ -731,6 +755,10 @@ joinForm.addEventListener("submit", (event) => {
     showMessage("This lobby is full. Catch the next one!");
     return;
   }
+  if (isAccountBanned(activeAccountName)) {
+    showMessage("This account is banned and cannot join the queue.");
+    return;
+  }
 
   const entry = { id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, accountName: activeAccountName, name: currentAccount.name };
   const nextQueue = [...queue, entry];
@@ -784,7 +812,9 @@ window.addEventListener("storage", (event) => {
     renderModeratorManager();
   }
   if (event.key === QUEUE_KEY || event.key === MATCH_KEY) renderQueue();
+  if (event.key === TOURNAMENTS_KEY) renderCreatedTournaments();
 });
 
 renderStandings();
 renderAccount();
+renderCreatedTournaments();

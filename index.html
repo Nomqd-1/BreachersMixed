@@ -29,6 +29,10 @@
           <button class="nav-link" type="button" data-tab="leaderboard" aria-pressed="false">Leaderboard</button>
           <button class="nav-link" type="button" data-tab="tournaments" aria-pressed="false">Tournaments</button>
         </nav>
+        <a class="control-panel-link" id="control-panel-link" href="admin.html" hidden>
+          <span aria-hidden="true">⚙</span>
+          <span>Control panel</span>
+        </a>
         <a class="discord-link" href="https://discord.gg/bWjxTzNVmu" target="_blank" rel="noreferrer">
           <span class="discord-dot" aria-hidden="true"></span>
           <span>Join the community</span>
@@ -246,16 +250,6 @@
                 <a id="profile-card-tracker" href="#" rel="noreferrer">Open tracker profile ↗</a>
               </div>
               <p class="profile-card-email" id="profile-card-email"></p>
-              <section class="role-management" id="role-management" aria-labelledby="role-management-title" hidden>
-                <div class="profile-card-divider"></div>
-                <div class="role-management-heading">
-                  <strong id="role-management-title">Owner controls</strong>
-                  <span>MODERATOR ACCESS</span>
-                </div>
-                <p>Assign or remove moderator badges for accounts saved in this browser.</p>
-                <div class="moderator-list" id="moderator-list"></div>
-                <p class="role-management-message" id="role-management-message" role="status" aria-live="polite"></p>
-              </section>
             </div>
             <form class="profile-editor" id="profile-form" hidden>
               <div class="profile-editor-heading">

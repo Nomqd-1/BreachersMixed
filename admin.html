@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Breachers Scrim ORG — Control Panel</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="admin.js" defer></script>
+</head>
+<body class="admin-page">
+  <main class="admin-shell">
+    <header class="admin-header">
+      <a class="brand" href="index.html" aria-label="Back to Breachers Scrim ORG">
+        <span class="brand-mark"><img src="assets/breachers-logo.png" alt=""></span>
+        <span class="brand-copy"><strong>BREACHERS</strong><span>CONTROL PANEL</span></span>
+      </a>
+      <div class="admin-header-actions">
+        <span class="admin-session" id="admin-session"></span>
+        <a class="admin-back" href="index.html">← Main page</a>
+      </div>
+    </header>
+
+    <section class="admin-access" id="admin-access" hidden>
+      <strong>Staff access required</strong>
+      <p>Sign in with the owner or moderator account on the main page to open this control panel.</p>
+      <a class="button button-primary" href="index.html">Go to sign in <span>↗</span></a>
+    </section>
+
+    <div id="admin-workspace" hidden>
+      <section class="admin-hero">
+        <div><div class="eyebrow section-eyebrow">STAFF / COMMUNITY MANAGEMENT</div><h1>Control room.</h1><p id="admin-role-copy">Manage moderators, player access, the live queue, and tournaments.</p></div>
+        <div class="admin-role-card"><span>CURRENT ACCESS</span><strong id="admin-role">Staff</strong></div>
+      </section>
+
+      <div class="admin-grid">
+        <section class="admin-card" id="moderator-panel">
+          <div class="admin-card-heading"><div><span>OWNER ONLY</span><h2>Moderators</h2></div></div>
+          <p class="admin-description">Give trusted accounts access to player and tournament controls.</p>
+          <div id="admin-moderator-list" class="admin-account-list"></div>
+        </section>
+
+        <section class="admin-card">
+          <div class="admin-card-heading"><div><span>PLAYER ACCESS</span><h2>Ban players</h2></div></div>
+          <form id="ban-form" class="admin-form">
+            <label for="ban-account">ACCOUNT NAME</label>
+            <input id="ban-account" name="accountName" type="text" maxlength="20" placeholder="Player account" required>
+            <label for="ban-reason">REASON <span>OPTIONAL</span></label>
+            <input id="ban-reason" name="reason" type="text" maxlength="100" placeholder="Why this account is banned">
+            <button class="button button-primary admin-submit" type="submit">Ban account <span>↗</span></button>
+          </form>
+          <div id="ban-list" class="admin-ban-list"></div>
+        </section>
+
+        <section class="admin-card">
+          <div class="admin-card-heading"><div><span>LIVE QUEUE</span><h2>Queue tools</h2></div></div>
+          <p class="admin-description">Players currently queued: <strong id="admin-queue-count">0</strong></p>
+          <div id="admin-queue-list" class="admin-account-list"></div>
+          <button class="admin-danger-button" id="clear-queue" type="button">Clear entire queue</button>
+        </section>
+
+        <section class="admin-card admin-card-wide">
+          <div class="admin-card-heading"><div><span>EVENTS & BRACKETS</span><h2>Create tournament</h2></div></div>
+          <form id="tournament-form" class="admin-tournament-form">
+            <div><label for="tournament-name">TOURNAMENT NAME</label><input id="tournament-name" name="name" type="text" maxlength="60" required placeholder="Community Open"></div>
+            <div><label for="tournament-date">DATE</label><input id="tournament-date" name="date" type="date" required></div>
+            <div><label for="tournament-format">FORMAT</label><select id="tournament-format" name="format"><option>5v5</option><option>3v3</option><option>2v2</option><option>Other</option></select></div>
+            <div class="admin-form-wide"><label for="tournament-description">DESCRIPTION</label><textarea id="tournament-description" name="description" maxlength="300" rows="3" placeholder="Event details and registration information"></textarea></div>
+            <button class="button button-primary admin-submit" type="submit">Create tournament <span>↗</span></button>
+          </form>
+          <div id="admin-tournament-list" class="admin-tournament-list"></div>
+        </section>
+      </div>
+      <p class="admin-message" id="admin-message" role="status" aria-live="polite"></p>
+    </div>
+  </main>
+</body>
+</html>
