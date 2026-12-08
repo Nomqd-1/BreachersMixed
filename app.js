@@ -260,6 +260,9 @@ function switchTab(tabName, shouldScroll) {
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
   });
+  if (tabName === "tournaments") {
+    renderCreatedTournaments();
+  }
   if (tabName === "profile") {
     renderProfile();
     profileCloseButton.focus({ preventScroll: true });
@@ -503,6 +506,74 @@ function showAuthError(error) {
 function isAccountBanned(accountKey) {
   const banned = readStorage(BANNED_KEY, []);
   return Array.isArray(banned) && banned.map((name) => String(name).toLowerCase()).includes(String(accountKey).toLowerCase());
+}
+
+function renderCreatedTournaments() {
+  const grid = document.querySelector(".tournament-grid");
+  if (!grid) return;
+
+  grid.querySelectorAll(".created-tournament").forEach((card) => card.remove());
+
+  let tournaments;
+  try {
+    tournaments = readStorage(TOURNAMENTS_KEY, []);
+  } catch (error) {
+    tournaments = [];
+  }
+  if (!Array.isArray(tournaments)) return;
+
+  tournaments.forEach((tournament, index) => {
+    if (!tournament || typeof tournament !== "object") return;
+
+    const card = document.createElement("article");
+    card.className = "tournament-card created-tournament";
+
+    const art = document.createElement("div");
+    art.className = "tournament-art";
+    const artLabel = document.createElement("span");
+    artLabel.textContent = `STAFF EVENT ${String(index + 1).padStart(3, "0")} • COMMUNITY SERIES`;
+    const titleArt = document.createElement("strong");
+    titleArt.textContent = typeof tournament.name === "string" ? tournament.name : "Community Tournament";
+    const mark = document.createElement("span");
+    mark.className = "tournament-mark";
+    mark.textContent = String(index + 1).padStart(2, "0");
+    art.append(artLabel, titleArt, mark);
+
+    const info = document.createElement("div");
+    info.className = "tournament-info";
+    const label = document.createElement("div");
+    label.className = "event-label";
+    const dot = document.createElement("span");
+    dot.className = "event-dot event-dot-blue";
+    label.append(dot, document.createTextNode(" STAFF CREATED EVENT"));
+
+    const title = document.createElement("h3");
+    title.textContent = typeof tournament.name === "string" ? tournament.name : "Community Tournament";
+    const description = document.createElement("p");
+    description.textContent = typeof tournament.description === "string" && tournament.description
+      ? tournament.description
+      : "A community tournament created by staff.";
+
+    const details = document.createElement("div");
+    details.className = "event-details";
+    const format = document.createElement("span");
+    format.innerHTML = "<b>FORMAT</b>";
+    format.append(document.createTextNode(` ${typeof tournament.format === "string" ? tournament.format : "Open"}`));
+    const date = document.createElement("span");
+    date.innerHTML = "<b>DATE</b>";
+    date.append(document.createTextNode(` ${typeof tournament.date === "string" ? tournament.date : "TBA"}`));
+    details.append(format, date);
+
+    const button = document.createElement("button");
+    button.className = "event-button";
+    button.type = "button";
+    button.disabled = true;
+    button.append(document.createTextNode("Details coming soon "), document.createTextNode("↗"));
+
+    info.append(label, title, description, details, button);
+    card.append(art, info);
+    grid.append(card);
+  });
 }
 
 tabButtons.forEach((button) => {
