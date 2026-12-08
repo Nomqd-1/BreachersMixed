@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f8ff">
+    <title>Match room — Breachers Scrim ORG</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="match.js" defer></script>
+  </head>
+  <body class="match-page">
+    <main class="match-shell">
+      <a class="match-back" href="index.html">← Back to queue</a>
+      <section class="match-content" id="match-content" aria-labelledby="match-title" hidden>
+        <header class="match-hero">
+          <div class="match-hero-top">
+            <span class="match-kicker"><span></span> MIXED SCRIM · MATCH READY</span>
+            <span class="match-count" id="match-count">02 / 10 PLAYERS</span>
+          </div>
+          <h1 id="match-title">Your lobby is ready.</h1>
+          <p>Set up a Breachers custom game with these details, then bring your teammates into the lobby.</p>
+        </header>
+
+        <section class="match-details" aria-label="Custom game details">
+          <article class="match-code-card">
+            <div>
+              <span class="match-code-label">CUSTOM GAME NAME · 5 DIGITS</span>
+              <strong class="match-code" id="match-room-name"></strong>
+              <p>Enter this exact number as the custom game name.</p>
+            </div>
+            <button type="button" class="match-copy-button" data-copy="roomName">Copy</button>
+          </article>
+          <article class="match-code-card">
+            <div>
+              <span class="match-code-label">SERVER PASSWORD · 6 DIGITS</span>
+              <strong class="match-code" id="match-password"></strong>
+              <p>Use this password to protect the custom game.</p>
+            </div>
+            <button type="button" class="match-copy-button" data-copy="password">Copy</button>
+          </article>
+        </section>
+        <p class="match-copy-status" id="match-copy-status" role="status" aria-live="polite"></p>
+
+        <div class="match-rosters-heading">
+          <div>
+            <span class="match-code-label">RANDOMIZED ROSTER</span>
+            <h2>Two teams. One lobby.</h2>
+          </div>
+          <span class="match-roster-count" id="match-roster-count">2 / 10 spots filled</span>
+        </div>
+        <section class="match-team-grid" aria-label="Team rosters">
+          <article class="match-team-card">
+            <header><span class="team-mark">A</span><span><strong>Team A</strong><small>5 player slots</small></span></header>
+            <ol class="team-roster" id="team-a"></ol>
+          </article>
+          <article class="match-team-card">
+            <header><span class="team-mark team-mark-alt">B</span><span><strong>Team B</strong><small>5 player slots</small></span></header>
+            <ol class="team-roster" id="team-b"></ol>
+          </article>
+        </section>
+        <p class="match-footnote">This local demo shows players from this browser only. Open spots can fill as more players join this queue.</p>
+      </section>
+      <section class="match-unavailable" id="match-unavailable" role="status" hidden>
+        <span class="match-unavailable-mark">!</span>
+        <h1>Match room unavailable.</h1>
+        <p id="match-unavailable-message">Join the queue with at least two players to start a match.</p>
+        <a class="match-home-button" href="index.html">Return to the queue</a>
+      </section>
+    </main>
+  </body>
+</html>
