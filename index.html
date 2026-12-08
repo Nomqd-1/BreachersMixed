@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <script src="app.js" defer></script>
+    <script src="home.js" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -25,9 +25,11 @@
           </span>
         </a>
         <nav class="main-nav" aria-label="Main navigation">
-          <a class="nav-link active" href="index.html" aria-current="page">Mixed queue</a>
+          <a class="nav-link active" href="index.html" aria-current="page">Home</a>
+          <a class="nav-link" href="queue.html">Mixed queue</a>
           <a class="nav-link" href="leaderboard.html">Leaderboard</a>
           <a class="nav-link" href="tournaments.html">Tournaments</a>
+          <a class="nav-link" href="players.html">Players</a>
         </nav>
         <a class="control-panel-link" id="control-panel-link" href="admin.html" hidden>
           <span aria-hidden="true">⚙</span>
@@ -38,11 +40,11 @@
           <span>Join the community</span>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <button class="header-profile-button" id="profile-button" type="button" aria-label="Open your profile" aria-haspopup="dialog" aria-expanded="false">
+        <a class="header-profile-button" href="queue.html" aria-label="Open your profile">
           <span class="header-profile-avatar" id="header-profile-avatar" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.3" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 20c.7-3.1 3.1-4.8 6.5-4.8s5.8 1.7 6.5 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           </span>
-        </button>
+        </a>
       </header>
 
       <main>
@@ -52,10 +54,10 @@
             <h1 id="hero-title">Good comms.<br><span>Better games.</span></h1>
             <p>Find your five, sharpen your plays, and get into the next Breachers mixed scrim.</p>
             <div class="hero-actions">
-              <button class="button button-primary" type="button" data-go-tab="queue">
+              <a class="button button-primary" href="queue.html">
                 Find a match
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
+              </a>
               <span class="hero-note"><span class="tiny-shield" aria-hidden="true">✦</span> All skill levels welcome</span>
             </div>
           </div>
@@ -82,15 +84,15 @@
           </div>
         </section>
 
-        <section class="community-strip" aria-label="Community overview">
+        <section class="community-strip" aria-label="Community overview" hidden>
           <div class="strip-intro"><span class="strip-icon">✳</span><span>YOUR LOBBY<br><strong>AT A GLANCE</strong></span></div>
           <div class="strip-stat"><strong id="strip-players">00<span>/10</span></strong><span>PLAYERS QUEUED</span></div>
           <div class="strip-stat"><strong>5<span>v</span>5</strong><span>MIXED SCRIM FORMAT</span></div>
           <div class="strip-stat"><strong>ALL<span>IN</span></strong><span>SKILL LEVELS WELCOME</span></div>
-          <button class="strip-cta" type="button" data-go-tab="queue">Get in the queue <span>↗</span></button>
+          <a class="strip-cta" href="queue.html">Get in the queue <span>↗</span></a>
         </section>
 
-        <section class="content-section" id="queue-panel" data-panel="queue" aria-labelledby="queue-title">
+        <section class="content-section" id="queue-panel" data-panel="queue" aria-labelledby="queue-title" hidden>
           <div class="section-heading">
             <div>
               <div class="eyebrow section-eyebrow">01 / MIXED SCRIMS</div>

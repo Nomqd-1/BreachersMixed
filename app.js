@@ -435,6 +435,7 @@ function renderModeratorManager() {
 }
 
 function renderProfile() {
+  if (!profileGate || !profileCardView || !profileBanner) return;
   const isSignedIn = Boolean(currentAccount);
   profileGate.hidden = isSignedIn;
   profileCardView.hidden = !isSignedIn;
@@ -581,18 +582,19 @@ tabButtons.forEach((button) => {
   button.addEventListener("click", () => switchTab(button.dataset.tab, false));
 });
 
-profileButton.addEventListener("click", () => switchTab("profile", false));
-profileCloseButton.addEventListener("click", closeProfile);
-editProfileButton.addEventListener("click", () => {
+if (profileButton) profileButton.addEventListener("click", () => switchTab("profile", false));
+if (profileCloseButton) profileCloseButton.addEventListener("click", closeProfile);
+if (editProfileButton) editProfileButton.addEventListener("click", () => {
   profileCardView.hidden = true;
   profileForm.hidden = false;
   profileTrackerInput.focus({ preventScroll: true });
 });
-cancelProfileEditButton.addEventListener("click", renderProfile);
-profilePanel.addEventListener("click", (event) => {
+if (cancelProfileEditButton) cancelProfileEditButton.addEventListener("click", renderProfile);
+if (profilePanel) profilePanel.addEventListener("click", (event) => {
   if (event.target === profilePanel) closeProfile();
 });
 document.addEventListener("keydown", (event) => {
+  if (!profilePanel) return;
   if (activeTab !== "profile") return;
   if (event.key === "Escape") {
     closeProfile();
@@ -757,7 +759,7 @@ function handleProfileImageChange(input, onImageLoaded) {
   reader.readAsDataURL(file);
 }
 
-profilePictureInput.addEventListener("change", () => {
+if (profilePictureInput) profilePictureInput.addEventListener("change", () => {
   handleProfileImageChange(profilePictureInput, (imageData) => {
     pendingAvatar = imageData;
     setAvatar(profileAvatarPreview, { ...currentAccount, avatar: pendingAvatar }, currentAccount.name);
@@ -765,14 +767,15 @@ profilePictureInput.addEventListener("change", () => {
   });
 });
 
-document.getElementById("remove-profile-picture").addEventListener("click", () => {
+const removeProfilePicture = document.getElementById("remove-profile-picture");
+if (removeProfilePicture) removeProfilePicture.addEventListener("click", () => {
   pendingAvatar = null;
   profilePictureInput.value = "";
   setAvatar(profileAvatarPreview, { ...currentAccount, avatar: null }, currentAccount.name);
   profileMessage.textContent = "Picture removed. Save your profile to apply the change.";
 });
 
-profileBannerInput.addEventListener("change", () => {
+if (profileBannerInput) profileBannerInput.addEventListener("change", () => {
   handleProfileImageChange(profileBannerInput, (imageData) => {
     pendingBanner = imageData;
     renderProfileBanner(pendingBanner);
@@ -780,14 +783,15 @@ profileBannerInput.addEventListener("change", () => {
   });
 });
 
-document.getElementById("remove-profile-banner").addEventListener("click", () => {
+const removeProfileBanner = document.getElementById("remove-profile-banner");
+if (removeProfileBanner) removeProfileBanner.addEventListener("click", () => {
   pendingBanner = null;
   profileBannerInput.value = "";
   renderProfileBanner(null);
   profileMessage.textContent = "Banner removed. Save your profile to apply the change.";
 });
 
-profileForm.addEventListener("submit", (event) => {
+if (profileForm) profileForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!currentAccount) {
     profileMessage.textContent = "Sign in before editing your profile.";

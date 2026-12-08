@@ -110,4 +110,7 @@ window.addEventListener("storage", (event) => {
   if (event.key === TOURNAMENTS_KEY) renderCreatedTournaments();
 });
 
+window.addEventListener("focus", renderCreatedTournaments);
+window.addEventListener("pageshow", renderCreatedTournaments);
+
 renderCreatedTournaments();

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Breachers Scrim ORG — Mixed Queue</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="index.html" aria-label="Breachers Scrim ORG home">
+          <span class="brand-mark" aria-hidden="true"><img src="assets/breachers-logo.png" alt=""></span>
+          <span class="brand-copy"><strong>BREACHERS</strong><span>SCRIM ORG</span></span>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a class="nav-link" href="index.html">Home</a>
+          <a class="nav-link active" href="queue.html" aria-current="page">Mixed queue</a>
+          <a class="nav-link" href="leaderboard.html">Leaderboard</a>
+          <a class="nav-link" href="tournaments.html">Tournaments</a>
+          <a class="nav-link" href="players.html">Players</a>
+        </nav>
+        <a class="control-panel-link" id="control-panel-link" href="admin.html" hidden>
+          <span aria-hidden="true">⚙</span><span>Control panel</span>
+        </a>
+        <a class="discord-link" href="https://discord.gg/bWjxTzNVmu" target="_blank" rel="noreferrer">
+          <span class="discord-dot" aria-hidden="true"></span><span>Join the community</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="header-profile-button" href="queue.html" aria-label="Open your account">
+          <span class="header-profile-avatar" id="header-profile-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.3" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 20c.7-3.1 3.1-4.8 6.5-4.8s5.8 1.7 6.5 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+        </a>
+      </header>
+
+      <main>
+        <section class="community-strip" aria-label="Community overview">
+          <div class="strip-intro"><span class="strip-icon">✳</span><span>YOUR LOBBY<br><strong>AT A GLANCE</strong></span></div>
+          <div class="strip-stat"><strong id="strip-players">00<span>/10</span></strong><span>PLAYERS QUEUED</span></div>
+          <div class="strip-stat"><strong>5<span>v</span>5</strong><span>MIXED SCRIM FORMAT</span></div>
+          <div class="strip-stat"><strong>ALL<span>IN</span></strong><span>SKILL LEVELS WELCOME</span></div>
+          <a class="strip-cta" href="#queue-panel">Join the lobby <span>↗</span></a>
+        </section>
+
+        <section class="content-section" id="queue-panel" aria-labelledby="queue-title">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow section-eyebrow">01 / MIXED SCRIMS</div>
+              <h2 id="queue-title">The next lobby <span>starts here.</span></h2>
+              <p>Create an account to queue. Match setup starts at 2 players in this local demo, with teams filling up to 5v5.</p>
+            </div>
+            <div class="open-status"><span class="live-pulse"></span> QUEUE OPEN</div>
+          </div>
+
+          <div class="queue-layout">
+            <div class="queue-card">
+              <div class="queue-card-header"><div><span class="card-kicker">CURRENT LOBBY</span><h3>Mixed queue</h3></div></div>
+              <div class="queue-progress" role="progressbar" aria-label="Queue capacity" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span id="queue-progress"></span></div>
+              <div class="queue-anonymous-count" role="status" aria-live="polite">
+                <div><strong id="queue-count">0</strong><span id="queue-count-label">players in queue</span></div>
+                <small>Player names are hidden</small>
+              </div>
+              <div class="match-ready" id="match-ready" hidden>
+                <span>Match ready · Your custom-game details and mixed teams are waiting.</span>
+                <a href="match.html" target="_blank" rel="noopener">Open match room <span aria-hidden="true">↗</span></a>
+              </div>
+              <div class="queue-card-footer"><span><span class="legend-dot"></span> Filling up <span class="footer-divider">·</span> Match at 2</span><span>5v5 FORMAT</span></div>
+            </div>
+
+            <aside class="join-card">
+              <div class="join-card-top"><span class="join-icon">↗</span><span class="card-kicker">YOUR MOVE</span></div>
+              <div class="prototype-warning"><strong>LOCAL PROTOTYPE</strong><span>Accounts and queue data stay in this browser. Email is not verified. Don’t reuse a real password.</span></div>
+              <div id="auth-views">
+                <div id="auth-choice">
+                  <h3>Make it<br>official.</h3>
+                  <p>Create a local profile before joining the queue.</p>
+                  <div class="auth-actions">
+                    <button class="button button-primary" id="show-register" type="button">Create account <span>↗</span></button>
+                    <button class="text-button" id="show-login" type="button">Already registered? Sign in</button>
+                  </div>
+                </div>
+                <form id="register-form" class="auth-form" hidden>
+                  <div class="auth-form-heading"><h3>Create account</h3><button class="text-button back-button" type="button" data-auth-back>Back</button></div>
+                  <label for="register-name">ACCOUNT NAME</label>
+                  <input id="register-name" name="accountName" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="e.g. GhostRunner" autocomplete="username" required>
+                  <label for="register-password">PASSWORD <span>10+ CHARACTERS</span></label>
+                  <input id="register-password" name="password" type="password" minlength="10" autocomplete="new-password" required>
+                  <label for="register-tracker">BREACHERS TRACKER PROFILE LINK</label>
+                  <input id="register-tracker" name="trackerUrl" type="url" placeholder="https://breacherstracker.com/player/..." autocomplete="url" required>
+                  <label for="register-email">EMAIL <span>OPTIONAL — CAN LINK LATER</span></label>
+                  <input id="register-email" name="email" type="email" maxlength="254" placeholder="you@example.com" autocomplete="email">
+                  <button class="button button-primary join-button" type="submit">Create local account <span>↗</span></button>
+                </form>
+                <form id="login-form" class="auth-form" hidden>
+                  <div class="auth-form-heading"><h3>Welcome back</h3><button class="text-button back-button" type="button" data-auth-back>Back</button></div>
+                  <label for="login-name">ACCOUNT NAME</label>
+                  <input id="login-name" name="accountName" type="text" maxlength="20" autocomplete="username" required>
+                  <label for="login-password">PASSWORD</label>
+                  <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+                  <button class="button button-primary join-button" type="submit">Sign in <span>↗</span></button>
+                </form>
+                <div id="account-view" hidden>
+                  <div class="auth-form-heading"><h3>Your profile</h3><button class="text-button" id="sign-out" type="button">Sign out</button></div>
+                  <div class="account-summary">
+                    <span class="account-avatar" id="account-avatar"></span>
+                    <span><span class="account-name-line"><strong id="account-name"></strong><span class="role-badge-slot" id="account-role-badge" hidden></span></span><small>SCRIM MEMBER</small></span>
+                  </div>
+                  <a class="tracker-profile" id="tracker-profile" href="#" rel="noreferrer">View Breachers Tracker profile ↗</a>
+                  <form id="email-form" class="email-form">
+                    <label for="account-email">LINK AN EMAIL <span>OPTIONAL</span></label>
+                    <input id="account-email" name="email" type="email" maxlength="254" placeholder="you@example.com" autocomplete="email">
+                    <button class="button button-primary join-button" type="submit">Save email <span>↗</span></button>
+                    <p class="email-status" id="email-status"></p>
+                  </form>
+                  <form id="join-form" class="queue-join-form"><button class="button button-primary join-button" id="join-button" type="submit">Join the queue <span>↗</span></button></form>
+                  <button class="leave-button" id="leave-button" type="button" hidden>Leave this queue</button>
+                </div>
+              </div>
+              <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+              <div class="join-footnote"><span>✦</span> Prototype only: no secure server or email verification is connected.</div>
+            </aside>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <a class="brand footer-brand" href="index.html"><span class="brand-mark"><img src="assets/breachers-logo.png" alt=""></span><span class="brand-copy"><strong>BREACHERS</strong><span>SCRIM ORG</span></span></a>
+        <span class="footer-copy">A community-built home for better Breachers games.</span>
+        <span class="footer-right">QUEUE LOCAL PREVIEW <span class="footer-divider">·</span> COMMUNITY FIRST</span>
+      </footer>
+    </div>
+  </body>
+</html>
