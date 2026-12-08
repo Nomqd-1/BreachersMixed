@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Breachers Scrim ORG — Leaderboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="leaderboard.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="index.html" aria-label="Breachers Scrim ORG home">
+          <span class="brand-mark" aria-hidden="true"><img src="assets/breachers-logo.png" alt=""></span>
+          <span class="brand-copy"><strong>BREACHERS</strong><span>SCRIM ORG</span></span>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a class="nav-link" href="index.html">Mixed queue</a>
+          <a class="nav-link active" href="leaderboard.html" aria-current="page">Leaderboard</a>
+          <a class="nav-link" href="tournaments.html">Tournaments</a>
+        </nav>
+        <a class="control-panel-link" id="control-panel-link" href="admin.html" hidden>
+          <span aria-hidden="true">⚙</span><span>Control panel</span>
+        </a>
+        <a class="discord-link" href="https://discord.gg/bWjxTzNVmu" target="_blank" rel="noreferrer">
+          <span class="discord-dot" aria-hidden="true"></span><span>Join the community</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="header-profile-button" href="index.html" aria-label="Open your profile">
+          <span class="header-profile-avatar" id="header-profile-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.3" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 20c.7-3.1 3.1-4.8 6.5-4.8s5.8 1.7 6.5 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+        </a>
+      </header>
+
+      <main>
+        <section class="content-section alternate-panel" aria-labelledby="leaderboard-title">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow section-eyebrow">02 / COMMUNITY STANDINGS</div>
+              <h2 id="leaderboard-title">Earn your <span>place.</span></h2>
+              <p>A little friendly competition never hurt. Check back as the season takes shape.</p>
+            </div>
+            <div class="season-badge"><span class="season-star">✳</span> SEASON 01</div>
+          </div>
+          <div class="leaderboard-card">
+            <div class="leaderboard-topline"><span>TOP 20 PLAYER RANKINGS</span><span>OPEN SLOTS</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">RANK</th><th scope="col">PLAYER</th><th scope="col">WINS</th><th scope="col">WIN RATE</th><th scope="col">POINTS</th></tr></thead>
+                <tbody id="leaderboard-body"></tbody>
+              </table>
+            </div>
+            <p class="preview-note">No leaderboard entries yet. Empty slots are ready for future standings.</p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <a class="brand footer-brand" href="index.html" aria-label="Breachers Scrim ORG home">
+          <span class="brand-mark" aria-hidden="true"><img src="assets/breachers-logo.png" alt=""></span>
+          <span class="brand-copy"><strong>BREACHERS</strong><span>SCRIM ORG</span></span>
+        </a>
+        <span class="footer-copy">A community-built home for better Breachers games.</span>
+        <span class="footer-right">QUEUE LOCAL PREVIEW <span class="footer-divider">·</span> COMMUNITY FIRST</span>
+      </footer>
+    </div>
+  </body>
+</html>

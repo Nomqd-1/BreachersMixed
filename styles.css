@@ -22,6 +22,7 @@ body {
 }
 
 button, input { font: inherit; }
+.nav-link, .header-profile-button { text-decoration: none; }
 button { color: inherit; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #8cb4ff; outline-offset: 3px; }
 [hidden] { display: none !important; }

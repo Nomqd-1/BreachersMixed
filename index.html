@@ -25,9 +25,9 @@
           </span>
         </a>
         <nav class="main-nav" aria-label="Main navigation">
-          <button class="nav-link active" type="button" data-tab="queue" aria-pressed="true">Mixed queue</button>
-          <button class="nav-link" type="button" data-tab="leaderboard" aria-pressed="false">Leaderboard</button>
-          <button class="nav-link" type="button" data-tab="tournaments" aria-pressed="false">Tournaments</button>
+          <a class="nav-link active" href="index.html" aria-current="page">Mixed queue</a>
+          <a class="nav-link" href="leaderboard.html">Leaderboard</a>
+          <a class="nav-link" href="tournaments.html">Tournaments</a>
         </nav>
         <a class="control-panel-link" id="control-panel-link" href="admin.html" hidden>
           <span aria-hidden="true">⚙</span>
@@ -176,119 +176,6 @@
               <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
               <div class="join-footnote"><span>✦</span> Prototype only: no secure server or email verification is connected.</div>
             </aside>
-          </div>
-        </section>
-
-        <section class="content-section alternate-panel" id="leaderboard-panel" data-panel="leaderboard" aria-labelledby="leaderboard-title" hidden>
-          <div class="section-heading">
-            <div>
-              <div class="eyebrow section-eyebrow">02 / COMMUNITY STANDINGS</div>
-              <h2 id="leaderboard-title">Earn your <span>place.</span></h2>
-              <p>A little friendly competition never hurt. Check back as the season takes shape.</p>
-            </div>
-            <div class="season-badge"><span class="season-star">✳</span> SEASON 01</div>
-          </div>
-          <div class="leaderboard-card">
-            <div class="leaderboard-topline"><span>TOP 20 PLAYER RANKINGS</span><span>OPEN SLOTS</span></div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th scope="col">RANK</th><th scope="col">PLAYER</th><th scope="col">WINS</th><th scope="col">WIN RATE</th><th scope="col">POINTS</th></tr></thead>
-                <tbody id="leaderboard-body"></tbody>
-              </table>
-            </div>
-            <p class="preview-note">No leaderboard entries yet. Empty slots are ready for future standings.</p>
-          </div>
-        </section>
-
-        <section class="content-section alternate-panel" id="tournaments-panel" data-panel="tournaments" aria-labelledby="tournaments-title" hidden>
-          <div class="section-heading">
-            <div>
-              <div class="eyebrow section-eyebrow">03 / EVENTS & BRACKETS</div>
-              <h2 id="tournaments-title">Make it <span>count.</span></h2>
-              <p>From first-time teams to seasoned stacks, there’s room to compete.</p>
-            </div>
-            <div class="season-badge"><span class="season-star">✳</span> OPEN TO ALL</div>
-          </div>
-          <div class="tournament-grid">
-            <article class="tournament-card tournament-featured">
-              <div class="tournament-art"><span>EVENT 001 <i>•</i> COMMUNITY SERIES</span><strong>THE<br>OPEN<br><em>BREACH.</em></strong><span class="tournament-mark">B</span></div>
-              <div class="tournament-info"><div class="event-label"><span class="event-dot"></span> REGISTRATION OPENS SOON</div><h3>Community Open</h3><p>A welcoming first step into organized 5v5 Breachers competition.</p><div class="event-details"><span><b>FORMAT</b> 5v5</span><span><b>ENTRY</b> Open signup</span></div><button class="event-button" type="button" disabled>Details coming soon <span>↗</span></button></div>
-            </article>
-            <article class="tournament-card tournament-secondary">
-              <div class="tournament-art"><span>EVENT 002 <i>•</i> COMMUNITY SERIES</span><strong>MIXED<br>TEAM<br><em>SHOWDOWN.</em></strong><span class="tournament-mark">02</span></div>
-              <div class="tournament-info"><div class="event-label"><span class="event-dot event-dot-blue"></span> FORMING TEAMS</div><h3>Mixed Team Showdown</h3><p>Meet new teammates, build a squad, and take your shot at the bracket.</p><div class="event-details"><span><b>FORMAT</b> 5v5</span><span><b>TEAMS</b> Mixed rosters</span></div><button class="event-button" type="button" disabled>Details coming soon <span>↗</span></button></div>
-            </article>
-          </div>
-          <p class="event-note"><span>✦</span> Event dates and registration details will be announced here.</p>
-        </section>
-
-        <section class="profile-modal" id="profile-panel" data-panel="profile" role="dialog" aria-modal="true" aria-labelledby="profile-title" hidden>
-          <div class="profile-dialog">
-            <h2 id="profile-title" class="visually-hidden">Player profile</h2>
-            <div class="profile-banner" id="profile-banner">
-              <span>PLAYER PROFILE</span>
-              <button class="profile-close" id="close-profile" type="button" aria-label="Close profile">×</button>
-            </div>
-            <div class="profile-gate" id="profile-auth-required" hidden>
-              <strong>Sign in to view your profile.</strong>
-              <p>Your profile settings are available after you create an account or sign in.</p>
-              <button class="button button-primary" type="button" data-go-tab="queue">Go to account <span>↗</span></button>
-            </div>
-            <div class="profile-card-view" id="profile-card-view" hidden>
-              <div class="profile-card-avatar" id="profile-card-avatar"></div>
-              <div class="profile-card-identity">
-                <div class="profile-name-line">
-                  <strong id="profile-card-name"></strong>
-                  <span class="role-badge-slot" id="profile-role-badge" hidden></span>
-                </div>
-                <span>BREACHERS SCRIM MEMBER</span>
-              </div>
-              <button class="button button-primary profile-edit-button" id="edit-profile" type="button">Edit profile</button>
-              <div class="profile-card-divider"></div>
-              <div class="profile-tracker-block">
-                <span>BREACHERS TRACKER</span>
-                <a id="profile-card-tracker" href="#" rel="noreferrer">Open tracker profile ↗</a>
-              </div>
-              <p class="profile-card-email" id="profile-card-email"></p>
-            </div>
-            <form class="profile-editor" id="profile-form" hidden>
-              <div class="profile-editor-heading">
-                <strong>Edit profile</strong>
-                <button class="text-button" id="cancel-profile-edit" type="button">Cancel</button>
-              </div>
-              <div class="profile-editor-card">
-                <div class="profile-banner-controls">
-                  <div class="profile-banner-copy">
-                    <strong>Profile banner</strong>
-                    <span>PNG, JPG, or WebP · up to 1 MB</span>
-                  </div>
-                  <div class="profile-picture-actions">
-                    <input class="file-input" id="profile-banner-picture" name="profileBanner" type="file" accept="image/png,image/jpeg,image/webp">
-                    <label class="upload-button" for="profile-banner-picture">Choose banner</label>
-                    <button class="text-button" id="remove-profile-banner" type="button">Remove</button>
-                  </div>
-                </div>
-                <div class="profile-divider"></div>
-                <div class="profile-picture-section">
-                  <div class="profile-avatar" id="profile-avatar-preview" aria-label="Profile picture preview"></div>
-                  <div class="profile-picture-controls">
-                    <strong>Profile picture</strong>
-                    <span>PNG, JPG, or WebP · up to 1 MB</span>
-                    <div class="profile-picture-actions">
-                      <input class="file-input" id="profile-picture" name="profilePicture" type="file" accept="image/png,image/jpeg,image/webp">
-                      <label class="upload-button" for="profile-picture">Choose picture</label>
-                      <button class="text-button" id="remove-profile-picture" type="button">Remove</button>
-                    </div>
-                  </div>
-                </div>
-                <div class="profile-divider"></div>
-                <label for="profile-tracker">BREACHERS TRACKER PROFILE LINK</label>
-                <input id="profile-tracker" name="trackerUrl" type="url" placeholder="https://breacherstracker.com/player/..." autocomplete="url" required>
-                <p class="profile-help">Use your public HTTPS Breachers Tracker profile URL.</p>
-                <button class="button button-primary profile-save" type="submit">Save profile <span>↗</span></button>
-                <p class="profile-message" id="profile-message" role="status" aria-live="polite"></p>
-              </div>
-            </form>
           </div>
         </section>
       </main>

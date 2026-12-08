@@ -205,6 +205,7 @@ function renderQueue() {
 }
 
 function renderStandings(entries = []) {
+  if (!leaderboardBody) return;
   leaderboardBody.replaceChildren();
   for (let index = 0; index < LEADERBOARD_SIZE; index += 1) {
     const row = document.createElement("tr");
