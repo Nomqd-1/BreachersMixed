@@ -50,8 +50,8 @@
       <main>
         <section class="hero" aria-labelledby="hero-title">
           <div class="hero-copy">
-            <div class="eyebrow"><span class="live-pulse"></span> THE COMMUNITY SCRIM HUB</div>
-            <h1 id="hero-title">Good comms.<br><span>Better games.</span></h1>
+            <div class="eyebrow"><span class="live-pulse"></span> Breachers Mixed</div>
+            <h1 id="hero-title">Breachers<br><span>Scrim ORG</span></h1>
             <p>Find your five, sharpen your plays, and get into the next Breachers mixed scrim.</p>
             <div class="hero-actions">
               <a class="button button-primary" href="queue.html">
@@ -84,12 +84,42 @@
           </div>
         </section>
 
-        <section class="community-strip" aria-label="Community overview" hidden>
+        <section class="community-strip" aria-label="Community overview">
           <div class="strip-intro"><span class="strip-icon">✳</span><span>YOUR LOBBY<br><strong>AT A GLANCE</strong></span></div>
           <div class="strip-stat"><strong id="strip-players">00<span>/10</span></strong><span>PLAYERS QUEUED</span></div>
           <div class="strip-stat"><strong>5<span>v</span>5</strong><span>MIXED SCRIM FORMAT</span></div>
           <div class="strip-stat"><strong>ALL<span>IN</span></strong><span>SKILL LEVELS WELCOME</span></div>
           <a class="strip-cta" href="queue.html">Get in the queue <span>↗</span></a>
+        </section>
+
+        <section class="home-discover" aria-labelledby="discover-title">
+          <div class="discover-heading">
+            <div>
+              <div class="eyebrow section-eyebrow">02 / COMMUNITY</div>
+              <h2 id="discover-title">Choose your <span>next play.</span></h2>
+            </div>
+            <p>Queue for a casual mixed game, climb the standings, or find the next community tournament.</p>
+          </div>
+          <div class="discover-grid">
+            <a class="discover-card discover-card-featured" href="queue.html">
+              <span class="discover-card-index">01</span>
+              <span class="discover-card-icon">↗</span>
+              <div><span>MIXED SCRIMS</span><h3>Find a lobby</h3><p>Jump into the queue and get matched for the next 5v5 game.</p></div>
+              <strong class="discover-card-link">Enter queue <span>→</span></strong>
+            </a>
+            <a class="discover-card" href="leaderboard.html">
+              <span class="discover-card-index">02</span>
+              <span class="discover-card-icon">⌁</span>
+              <div><span>SEASON STANDINGS</span><h3>View leaderboard</h3><p>See the players setting the pace in the community.</p></div>
+              <strong class="discover-card-link">View ranks <span>→</span></strong>
+            </a>
+            <a class="discover-card" href="tournaments.html">
+              <span class="discover-card-index">03</span>
+              <span class="discover-card-icon">◆</span>
+              <div><span>COMPETE</span><h3>Join a tournament</h3><p>Team up, lock in, and put your squad on the bracket.</p></div>
+              <strong class="discover-card-link">Find events <span>→</span></strong>
+            </a>
+          </div>
         </section>
 
         <section class="content-section" id="queue-panel" data-panel="queue" aria-labelledby="queue-title" hidden>
@@ -231,6 +261,28 @@
                   <a id="home-profile-tracker" href="#" target="_blank" rel="noreferrer">Open tracker profile ↗</a>
                   <p id="home-profile-email"></p>
                 </div>
+                <button class="auth-guest-button home-edit-profile" id="home-edit-profile" type="button">Edit profile</button>
+                <form class="home-profile-editor" id="home-profile-editor" hidden>
+                  <div class="home-profile-banner-preview" id="home-profile-banner-preview"><span>PROFILE BANNER</span></div>
+                  <div class="home-profile-picture-row">
+                    <span class="home-profile-avatar home-profile-editor-avatar" id="home-profile-editor-avatar"></span>
+                    <div class="home-profile-upload-stack">
+                      <label class="home-upload-button" for="home-profile-picture-input">Change picture</label>
+                      <input class="visually-hidden" id="home-profile-picture-input" type="file" accept="image/png,image/jpeg,image/webp">
+                      <label class="home-upload-button" for="home-profile-banner-input">Change banner</label>
+                      <input class="visually-hidden" id="home-profile-banner-input" type="file" accept="image/png,image/jpeg,image/webp">
+                    </div>
+                  </div>
+                  <label for="home-profile-tracker-input">BREACHERS TRACKER URL</label>
+                  <input id="home-profile-tracker-input" type="url" placeholder="https://breacherstracker.com/player/...">
+                  <label for="home-profile-email-input">EMAIL <span>OPTIONAL</span></label>
+                  <input id="home-profile-email-input" type="email" maxlength="254" placeholder="you@example.com">
+                  <div class="home-profile-editor-actions">
+                    <button class="button auth-modal-secondary" id="home-profile-cancel" type="button">Cancel</button>
+                    <button class="button button-primary" type="submit">Save profile</button>
+                  </div>
+                  <p class="home-profile-editor-message" id="home-profile-editor-message" role="status"></p>
+                </form>
                 <button class="auth-guest-button home-sign-out" id="home-sign-out" type="button">Sign out</button>
               </div>
 
@@ -239,6 +291,11 @@
           </div>
         </div>
       </main>
+
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">
+        <span class="theme-toggle-icon" id="theme-toggle-icon" aria-hidden="true">☾</span>
+        <span class="theme-toggle-label" id="theme-toggle-label">Dark</span>
+      </button>
 
       <footer class="site-footer">
         <a class="brand footer-brand" href="#" aria-label="Breachers Scrim ORG home">

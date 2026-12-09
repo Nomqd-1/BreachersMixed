@@ -274,7 +274,7 @@ document.getElementById("home-sign-out")?.addEventListener("click", () => {
   window.location.reload();
 });
 
-if (!currentAccount) openHomeAuthModal("choice", false);
+if (!currentAccount) closeHomeAuthModal();
 if (currentAccount) {
   homeProfileView.hidden = false;
   if (homeProfileAvatar) {
@@ -293,3 +293,130 @@ if (currentAccount) {
   if (homeProfileTracker) homeProfileTracker.textContent = currentAccount.trackerUrl || "";
   if (homeProfileEmail) homeProfileEmail.textContent = currentAccount.email || "";
 }
+
+// Home profile editor
+let pendingHomeAvatar = null;
+let pendingHomeBanner = null;
+
+function setHomeAvatar(element, account) {
+  if (!element) return;
+  element.replaceChildren();
+  if (typeof account?.avatar === "string" && /^data:image\/(?:png|jpeg|webp);base64,/i.test(account.avatar)) {
+    const image = document.createElement("img");
+    image.className = "avatar-image";
+    image.src = account.avatar;
+    image.alt = "";
+    element.append(image);
+  } else {
+    element.textContent = String(account?.name || "?").slice(0, 2).toUpperCase();
+  }
+}
+
+function renderHomeBanner(data) {
+  const preview = document.getElementById("home-profile-banner-preview");
+  if (!preview) return;
+  if (typeof data === "string" && /^data:image\/(?:png|jpeg|webp);base64,/i.test(data)) {
+    preview.style.backgroundImage = `linear-gradient(rgba(15,27,47,.18), rgba(15,27,47,.18)), url("${data}")`;
+  } else {
+    preview.style.removeProperty("background-image");
+  }
+}
+
+function readProfileImage(input, callback) {
+  const file = input.files?.[0];
+  if (!file) return;
+  if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 1024 * 1024) {
+    const message = document.getElementById("home-profile-editor-message");
+    if (message) message.textContent = "Choose a PNG, JPG, or WebP image smaller than 1 MB.";
+    input.value = "";
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => callback(reader.result);
+  reader.onerror = () => {
+    const message = document.getElementById("home-profile-editor-message");
+    if (message) message.textContent = "Could not read that image.";
+  };
+  reader.readAsDataURL(file);
+}
+
+const homeEditProfileButton = document.getElementById("home-edit-profile");
+const homeProfileEditor = document.getElementById("home-profile-editor");
+
+homeEditProfileButton?.addEventListener("click", () => {
+  if (!currentAccount) return;
+  pendingHomeAvatar = currentAccount.avatar || null;
+  pendingHomeBanner = typeof currentAccount.banner === "string" && /^data:image\/(?:png|jpeg|webp);base64,/i.test(currentAccount.banner) ? currentAccount.banner : null;
+  document.getElementById("home-profile-tracker-input").value = currentAccount.trackerUrl || "";
+  document.getElementById("home-profile-email-input").value = currentAccount.email || "";
+  setHomeAvatar(document.getElementById("home-profile-editor-avatar"), { ...currentAccount, avatar: pendingHomeAvatar });
+  renderHomeBanner(pendingHomeBanner);
+  homeProfileEditor.hidden = false;
+  homeEditProfileButton.hidden = true;
+});
+
+document.getElementById("home-profile-cancel")?.addEventListener("click", () => {
+  homeProfileEditor.hidden = true;
+  homeEditProfileButton.hidden = false;
+});
+
+document.getElementById("home-profile-picture-input")?.addEventListener("change", (event) => {
+  readProfileImage(event.target, (imageData) => {
+    pendingHomeAvatar = imageData;
+    setHomeAvatar(document.getElementById("home-profile-editor-avatar"), { ...currentAccount, avatar: pendingHomeAvatar });
+    document.getElementById("home-profile-editor-message").textContent = "Picture selected. Save to keep it.";
+  });
+});
+
+document.getElementById("home-profile-banner-input")?.addEventListener("change", (event) => {
+  readProfileImage(event.target, (imageData) => {
+    pendingHomeBanner = imageData;
+    renderHomeBanner(pendingHomeBanner);
+    document.getElementById("home-profile-editor-message").textContent = "Banner selected. Save to keep it.";
+  });
+});
+
+homeProfileEditor?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!currentAccount) return;
+  const trackerUrl = document.getElementById("home-profile-tracker-input").value.trim();
+  const email = document.getElementById("home-profile-email-input").value.trim().toLowerEmail?.() || document.getElementById("home-profile-email-input").value.trim().toLowerCase();
+  if (!validateTrackerUrl(trackerUrl)) {
+    document.getElementById("home-profile-editor-message").textContent = "Enter a valid Breachers Tracker HTTPS player link.";
+    return;
+  }
+  const updated = { ...currentAccount, trackerUrl, email };
+  if (pendingHomeAvatar) updated.avatar = pendingHomeAvatar; else delete updated.avatar;
+  if (pendingHomeBanner) updated.banner = pendingHomeBanner; else delete updated.banner;
+  const nextAccounts = { ...accounts, [activeName]: updated };
+  if (!saveAccounts(nextAccounts)) return;
+  window.location.reload();
+});
+
+// Persistent theme toggle
+const THEME_KEY = "breachers-scrim-theme";
+const themeToggle = document.getElementById("theme-toggle");
+const themeIcon = document.getElementById("theme-toggle-icon");
+const themeLabel = document.getElementById("theme-toggle-label");
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const isDark = theme === "dark";
+  if (themeIcon) themeIcon.textContent = isDark ? "☀" : "☾";
+  if (themeLabel) themeLabel.textContent = isDark ? "Light" : "Dark";
+  if (themeToggle) themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = isDark ? "#111827" : "#f5f8ff";
+}
+
+let savedTheme = "light";
+try { savedTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (_) {}
+applyTheme(savedTheme === "dark" ? "dark" : "light");
+
+themeToggle?.addEventListener("click", () => {
+  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(nextTheme);
+  try { localStorage.setItem(THEME_KEY, nextTheme); } catch (_) {}
+});
+
+// Do not block guests with an automatic popup on the home page.
