@@ -151,6 +151,35 @@ function renderTournamentRegistration() {
   });
 }
 
+// Tournament page category filters
+document.querySelectorAll("[data-event-filter]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const filter = button.dataset.eventFilter;
+    document.querySelectorAll("[data-event-filter]").forEach((item) => item.classList.toggle("active", item === button));
+    document.querySelectorAll(".tournament-card").forEach((card) => {
+      const type = card.dataset.eventType || "open";
+      card.hidden = filter !== "all" && type !== filter;
+    });
+  });
+});
+
+function updateEventCount() {
+  const count = document.querySelectorAll(".tournament-card:not([hidden])").length;
+  const eventCount = document.getElementById("event-count");
+  if (eventCount) eventCount.textContent = String(count).padStart(2, "0");
+}
+
+const originalRenderCreatedTournaments = renderCreatedTournaments;
+renderCreatedTournaments = function () {
+  originalRenderCreatedTournaments();
+  document.querySelectorAll(".created-tournament").forEach((card) => {
+    card.dataset.eventType = "open";
+  });
+  const total = document.querySelectorAll(".tournament-card").length;
+  const eventCount = document.getElementById("event-count");
+  if (eventCount) eventCount.textContent = String(total).padStart(2, "0");
+};
+
 window.addEventListener("storage", (event) => {
   if (event.key === TOURNAMENTS_KEY) {
     renderCreatedTournaments();
@@ -164,3 +193,4 @@ window.addEventListener("pageshow", () => { renderCreatedTournaments(); renderTo
 
 renderCreatedTournaments();
 renderTournamentRegistration();
+updateEventCount();

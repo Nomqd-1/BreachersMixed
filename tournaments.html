@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Breachers Scrim ORG — Tournaments</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="theme.js"></script>
     <script src="tournaments.js" defer></script>
   </head>
   <body>
@@ -35,28 +36,55 @@
         </a>
       </header>
 
-      <main>
-        <section class="content-section alternate-panel" aria-labelledby="tournaments-title">
-          <div class="section-heading">
-            <div>
-              <div class="eyebrow section-eyebrow">03 / EVENTS & BRACKETS</div>
-              <h2 id="tournaments-title">Make it <span>count.</span></h2>
-              <p>From first-time teams to seasoned stacks, there’s room to compete.</p>
-            </div>
-            <div class="season-badge"><span class="season-star">✳</span> OPEN TO ALL</div>
+      <main class="events-main">
+        <section class="events-hero" aria-labelledby="tournaments-title">
+          <div class="events-hero-copy">
+            <div class="events-kicker"><span></span> COMMUNITY COMPETITION <b>•</b> OPEN SIGNUPS</div>
+            <h1 id="tournaments-title">Enter the<br><em>arena.</em></h1>
+            <p>Find the next Breachers event, assemble your roster, and compete for a place in the season.</p>
           </div>
-          <div class="tournament-grid">
-            <article class="tournament-card tournament-featured">
-              <div class="tournament-art"><span>EVENT 001 <i>•</i> COMMUNITY SERIES</span><strong>THE<br>OPEN<br><em>BREACH.</em></strong><span class="tournament-mark">B</span></div>
-              <div class="tournament-info"><div class="event-label"><span class="event-dot"></span> REGISTRATION OPENS SOON</div><h3>Community Open</h3><p>A welcoming first step into organized 5v5 Breachers competition.</p><div class="event-details"><span><b>FORMAT</b> 5v5</span><span><b>ENTRY</b> Open signup</span></div><button class="event-button tournament-register-button" type="button" data-tournament-id="community-open">Sign in to register <span>↗</span></button></div>
-            </article>
-            <article class="tournament-card tournament-secondary">
-              <div class="tournament-art"><span>EVENT 002 <i>•</i> COMMUNITY SERIES</span><strong>MIXED<br>TEAM<br><em>SHOWDOWN.</em></strong><span class="tournament-mark">02</span></div>
-              <div class="tournament-info"><div class="event-label"><span class="event-dot event-dot-blue"></span> FORMING TEAMS</div><h3>Mixed Team Showdown</h3><p>Meet new teammates, build a squad, and take your shot at the bracket.</p><div class="event-details"><span><b>FORMAT</b> 5v5</span><span><b>TEAMS</b> Mixed rosters</span></div><button class="event-button tournament-register-button" type="button" data-tournament-id="mixed-showdown">Sign in to register <span>↗</span></button></div>
-            </article>
+          <div class="events-hero-panel" aria-label="Tournament activity">
+            <div class="event-panel-orbit"></div>
+            <span>LIVE EVENTS</span>
+            <strong id="event-count">2</strong>
+            <small>Community tournaments</small>
           </div>
-          <p class="event-note"><span>✦</span> Event dates and registration details will be announced here.</p>
         </section>
+
+        <section class="events-toolbar" aria-label="Tournament categories">
+          <div class="events-tabs" role="group" aria-label="Filter tournaments">
+            <button class="event-filter active" type="button" data-event-filter="all">All events</button>
+            <button class="event-filter" type="button" data-event-filter="open">Open</button>
+            <button class="event-filter" type="button" data-event-filter="mixed">Mixed</button>
+          </div>
+          <span class="events-season">SEASON 01 <b>•</b> REGISTRATION OPEN</span>
+        </section>
+
+        <section class="tournament-grid redesigned-tournament-grid" aria-label="Available tournaments">
+          <article class="tournament-card tournament-featured" data-event-type="open">
+            <div class="tournament-art"><span>EVENT 001 <i>•</i> COMMUNITY SERIES</span><strong>THE<br>OPEN<br><em>BREACH.</em></strong><span class="tournament-mark">01</span></div>
+            <div class="tournament-info">
+              <div class="event-label"><span class="event-dot"></span> REGISTRATION OPENS SOON</div>
+              <h3>Community Open</h3>
+              <p>A welcoming first step into organized 5v5 Breachers competition.</p>
+              <div class="event-details"><span><b>FORMAT</b> 5v5</span><span><b>ENTRY</b> Open signup</span></div>
+              <button class="event-button tournament-register-button" type="button" data-tournament-id="community-open">Sign in to register <span>↗</span></button>
+            </div>
+          </article>
+
+          <article class="tournament-card tournament-secondary" data-event-type="mixed">
+            <div class="tournament-art"><span>EVENT 002 <i>•</i> COMMUNITY SERIES</span><strong>MIXED<br>TEAM<br><em>SHOWDOWN.</em></strong><span class="tournament-mark">02</span></div>
+            <div class="tournament-info">
+              <div class="event-label"><span class="event-dot event-dot-blue"></span> FORMING TEAMS</div>
+              <h3>Mixed Team Showdown</h3>
+              <p>Meet new teammates, build a squad, and take your shot at the bracket.</p>
+              <div class="event-details"><span><b>FORMAT</b> 5v5</span><span><b>TEAMS</b> Mixed rosters</span></div>
+              <button class="event-button tournament-register-button" type="button" data-tournament-id="mixed-showdown">Sign in to register <span>↗</span></button>
+            </div>
+          </article>
+        </section>
+
+        <p class="event-note"><span>✦</span> Event dates and bracket details will be announced before each tournament begins.</p>
       </main>
 
       <footer class="site-footer">

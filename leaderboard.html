@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Breachers Scrim ORG — Leaderboard</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="theme.js"></script>
     <script src="leaderboard.js" defer></script>
   </head>
   <body>
@@ -35,25 +36,59 @@
         </a>
       </header>
 
-      <main>
-        <section class="content-section alternate-panel" aria-labelledby="leaderboard-title">
-          <div class="section-heading">
-            <div>
-              <div class="eyebrow section-eyebrow">02 / COMMUNITY STANDINGS</div>
-              <h2 id="leaderboard-title">Earn your <span>place.</span></h2>
-              <p>A little friendly competition never hurt. Check back as the season takes shape.</p>
-            </div>
-            <div class="season-badge"><span class="season-star">✳</span> SEASON 01</div>
+      <main class="standings-main">
+        <section class="standings-hero" aria-labelledby="leaderboard-title">
+          <div class="standings-hero-copy">
+            <div class="standings-kicker"><span></span> COMMUNITY RANKINGS <b>•</b> SEASON 01</div>
+            <h1 id="leaderboard-title">The climb<br><em>starts here.</em></h1>
+            <p>Track the players shaping this season. Wins, consistency, and points all add up when the lobby gets serious.</p>
           </div>
-          <div class="leaderboard-card">
-            <div class="leaderboard-topline"><span>TOP 20 PLAYER RANKINGS</span><span>OPEN SLOTS</span></div>
+          <div class="standings-hero-mark" aria-hidden="true">
+            <span class="rank-ring ring-outer"></span>
+            <span class="rank-ring ring-inner"></span>
+            <strong>01</strong>
+            <small>SEASON</small>
+          </div>
+        </section>
+
+        <section class="standings-overview" aria-label="Season overview">
+          <article class="standing-stat featured">
+            <span>TOP PLAYER</span>
+            <strong id="top-player-name">No leader yet</strong>
+            <small>Season opening</small>
+          </article>
+          <article class="standing-stat">
+            <span>RANKED SLOTS</span>
+            <strong>20</strong>
+            <small>Players maximum</small>
+          </article>
+          <article class="standing-stat">
+            <span>ACTIVE SEASON</span>
+            <strong>01</strong>
+            <small>Community series</small>
+          </article>
+          <div class="standings-status"><span></span> Rankings updating</div>
+        </section>
+
+        <section class="rankings-section" aria-label="Player rankings">
+          <div class="rankings-heading">
+            <div>
+              <span class="rankings-kicker">LIVE TABLE</span>
+              <h2>Season standings</h2>
+            </div>
+            <span class="rankings-count"><strong>20</strong> ranked positions</span>
+          </div>
+
+          <div class="rankings-board">
             <div class="table-wrap">
-              <table>
-                <thead><tr><th scope="col">RANK</th><th scope="col">PLAYER</th><th scope="col">WINS</th><th scope="col">WIN RATE</th><th scope="col">POINTS</th></tr></thead>
+              <table class="rankings-table">
+                <thead>
+                  <tr><th scope="col">RANK</th><th scope="col">PLAYER</th><th scope="col">WINS</th><th scope="col">WIN RATE</th><th scope="col">POINTS</th></tr>
+                </thead>
                 <tbody id="leaderboard-body"></tbody>
               </table>
             </div>
-            <p class="preview-note">No leaderboard entries yet. Empty slots are ready for future standings.</p>
+            <p class="rankings-footer"><span>✦</span> No results have been posted yet. Rankings will appear as the season develops.</p>
           </div>
         </section>
       </main>

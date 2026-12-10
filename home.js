@@ -393,30 +393,4 @@ homeProfileEditor?.addEventListener("submit", (event) => {
   window.location.reload();
 });
 
-// Persistent theme toggle
-const THEME_KEY = "breachers-scrim-theme";
-const themeToggle = document.getElementById("theme-toggle");
-const themeIcon = document.getElementById("theme-toggle-icon");
-const themeLabel = document.getElementById("theme-toggle-label");
-
-function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  const isDark = theme === "dark";
-  if (themeIcon) themeIcon.textContent = isDark ? "☀" : "☾";
-  if (themeLabel) themeLabel.textContent = isDark ? "Light" : "Dark";
-  if (themeToggle) themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
-  const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (themeColor) themeColor.content = isDark ? "#111827" : "#f5f8ff";
-}
-
-let savedTheme = "light";
-try { savedTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (_) {}
-applyTheme(savedTheme === "dark" ? "dark" : "light");
-
-themeToggle?.addEventListener("click", () => {
-  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  applyTheme(nextTheme);
-  try { localStorage.setItem(THEME_KEY, nextTheme); } catch (_) {}
-});
-
 // Do not block guests with an automatic popup on the home page.
