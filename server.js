@@ -9,6 +9,7 @@ const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, "data.json");
+const SESSION_FILE = path.join(__dirname, "sessions.json");
 const PUBLIC_DIR = __dirname;
 
 function defaultData() {
@@ -35,10 +36,53 @@ const clients = new Set();
 let data = readData();
 
 app.use(express.json({ limit: "5mb" }));
+
+class FileSessionStore extends session.Store {
+  readSessions() {
+    try { return JSON.parse(fs.readFileSync(SESSION_FILE, "utf8")) || {}; } catch (_) { return {}; }
+  }
+  writeSessions(sessions) {
+    fs.writeFileSync(SESSION_FILE, JSON.stringify(sessions, null, 2));
+  }
+  get(sid, callback) {
+    const sessions = this.readSessions();
+    const saved = sessions[sid];
+    if (!saved || (saved.expires && saved.expires < Date.now())) {
+      delete sessions[sid];
+      this.writeSessions(sessions);
+      return callback(null, null);
+    }
+    callback(null, saved.data);
+  }
+  set(sid, sessionData, callback) {
+    const sessions = this.readSessions();
+    sessions[sid] = { expires: Date.now() + (1000 * 60 * 60 * 24 * 30), data: sessionData };
+    this.writeSessions(sessions);
+    callback?.(null);
+  }
+  destroy(sid, callback) {
+    const sessions = this.readSessions();
+    delete sessions[sid];
+    this.writeSessions(sessions);
+    callback?.(null);
+  }
+  touch(sid, sessionData, callback) {
+    const sessions = this.readSessions();
+    if (sessions[sid]) {
+      sessions[sid].expires = Date.now() + (1000 * 60 * 60 * 24 * 30);
+      sessions[sid].data = sessionData;
+      this.writeSessions(sessions);
+    }
+    callback?.(null);
+  }
+}
+
 app.use(session({
   secret: process.env.SESSION_SECRET || "breachers-scrim-local-development-secret",
   resave: false,
   saveUninitialized: false,
+  rolling: true,
+  store: new FileSessionStore(),
   cookie: { httpOnly: true, sameSite: "lax", maxAge: 1000 * 60 * 60 * 24 * 30 }
 }));
 

@@ -13,8 +13,13 @@
       const state = await api("/api/state");
       localStorage.setItem("breachers-scrim-accounts", JSON.stringify(state.accounts || {}));
       localStorage.setItem("breachers-scrim-queue", JSON.stringify(state.queue || []));
-      if (state.accountName) sessionStorage.setItem("breachers-scrim-session", state.accountName);
-      else sessionStorage.removeItem("breachers-scrim-session");
+      const previousSession = sessionStorage.getItem("breachers-scrim-session") || "";
+      if (state.accountName) {
+        sessionStorage.setItem("breachers-scrim-session", state.accountName);
+        if (previousSession !== state.accountName) window.location.reload();
+      } else {
+        sessionStorage.removeItem("breachers-scrim-session");
+      }
       return state;
     } catch (_) {
       return null;
@@ -73,6 +78,31 @@
   });
 
   syncState();
+
+  ["home-continue-guest", "continue-as-guest", "global-auth-guest"].forEach((id) => {
+    const button = document.getElementById(id);
+    if (!button) return;
+    button.addEventListener("click", () => {
+      sessionStorage.setItem("breachers-scrim-guest", "true");
+      localStorage.setItem("breachers-scrim-guest", "true");
+      const modal = button.closest(".auth-modal") || document.getElementById("home-auth-modal");
+      if (modal) {
+        modal.hidden = true;
+        document.body.classList.remove("auth-modal-open");
+      }
+    });
+  });
+
+  ["sign-out", "home-sign-out", "global-auth-signout"].forEach((id) => {
+    const button = document.getElementById(id);
+    if (!button) return;
+    button.addEventListener("click", async () => {
+      try { await api("/api/auth/logout", { method: "POST", body: "{}" }); } catch (_) {}
+      sessionStorage.removeItem("breachers-scrim-session");
+      sessionStorage.removeItem("breachers-scrim-guest");
+      window.location.reload();
+    });
+  });
 
   window.BreachersAPI = { api, syncState };
 })();
