@@ -148,4 +148,21 @@ window.addEventListener("storage", (event) => {
   }
 });
 
+async function syncPlayersFromServer() {
+  try {
+    const response = await fetch("/api/accounts", { credentials: "same-origin" });
+    if (!response.ok) return;
+    const body = await response.json();
+    playerEntries = Object.keys(body.accounts || {})
+      .filter((accountKey) => body.accounts[accountKey]?.name)
+      .map((accountKey) => ({ accountKey, account: body.accounts[accountKey] }))
+      .sort((left, right) => left.account.name.localeCompare(right.account.name));
+    renderPlayers(search.value);
+  } catch (_) {}
+}
+
+syncPlayersFromServer();
+const playersEventSource = new EventSource("/api/events");
+playersEventSource.onmessage = () => syncPlayersFromServer();
+
 renderPlayers();

@@ -605,6 +605,23 @@ function renderCreatedTournaments() {
   });
 }
 
+async function syncQueueFromServer() {
+  try {
+    const response = await fetch("/api/state", { credentials: "same-origin" });
+    if (!response.ok) return;
+    const state = await response.json();
+    accounts = state.accounts || {};
+    queue = normalizeQueue(state.queue || []);
+    activeAccountName = String(state.accountName || "").toLowerCase();
+    currentAccount = activeAccountName ? accounts[activeAccountName] || null : null;
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+    if (activeAccountName) sessionStorage.setItem(SESSION_KEY, activeAccountName);
+    else sessionStorage.removeItem(SESSION_KEY);
+    renderAccount();
+  } catch (_) {}
+}
+
 tabButtons.forEach((button) => {
   button.addEventListener("click", () => switchTab(button.dataset.tab, false));
 });
@@ -886,48 +903,47 @@ if (profileForm) profileForm.addEventListener("submit", (event) => {
   profileMessage.textContent = "Profile updated in this browser.";
 });
 
-joinForm.addEventListener("submit", (event) => {
+joinForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!currentAccount) {
     showMessage("Create an account or sign in before joining the queue.");
     openAuthModal("choice");
     return;
   }
-  queue = normalizeQueue(readStorage(QUEUE_KEY, queue));
-  if (queue.some((entry) => entry.accountName === activeAccountName)) {
-    showMessage("You're already in this queue.");
-    return;
+  try {
+    const response = await fetch("/api/queue/join", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || "Could not join the queue.");
+    queue = normalizeQueue(body.queue || []);
+    renderQueue();
+    showMessage("You joined the shared queue.");
+  } catch (error) {
+    showMessage(error.message);
   }
-  if (queue.length >= MAX_PLAYERS) {
-    showMessage("This lobby is full. Catch the next one!");
-    return;
-  }
-  if (isAccountBanned(activeAccountName)) {
-    showMessage("This account is banned and cannot join the queue.");
-    return;
-  }
-
-  const entry = { id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, accountName: activeAccountName, name: currentAccount.name };
-  const nextQueue = [...queue, entry];
-  if (!saveStorage(QUEUE_KEY, nextQueue)) return;
-  queue = nextQueue;
-  renderQueue();
-  if (match) openMatchRoom();
-  syncMatchWithQueue(queue);
 });
 
-leaveButton.addEventListener("click", () => {
+leaveButton.addEventListener("click", async () => {
   if (!currentAccount) return;
-  const nextQueue = queue.filter((entry) => entry.accountName !== activeAccountName);
-  if (nextQueue.length === queue.length) {
-    showMessage("Your queue spot could not be found. Refresh and try again.");
-    return;
+  try {
+    const response = await fetch("/api/queue/leave", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || "Could not leave the queue.");
+    queue = normalizeQueue(body.queue || []);
+    renderQueue();
+    showMessage("You left the shared queue.");
+  } catch (error) {
+    showMessage(error.message);
   }
-  if (!saveStorage(QUEUE_KEY, nextQueue)) return;
-  queue = nextQueue;
-  syncMatchWithQueue(queue);
-  renderQueue();
-  showMessage("You left the queue.");
 });
 
 window.addEventListener("storage", (event) => {
@@ -959,3 +975,7 @@ document.addEventListener("click", (event) => {
   event.preventDefault();
   openAuthModal("choice");
 });
+
+syncQueueFromServer();
+const queueEventSource = new EventSource("/api/events");
+queueEventSource.onmessage = () => syncQueueFromServer();
