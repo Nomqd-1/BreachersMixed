@@ -274,7 +274,9 @@ document.getElementById("home-sign-out")?.addEventListener("click", () => {
   window.location.reload();
 });
 
-if (!currentAccount) closeHomeAuthModal();
+if (!currentAccount && !isGuest) {
+  openHomeAuthModal("choice", true);
+}
 if (currentAccount) {
   homeProfileView.hidden = false;
   if (homeProfileAvatar) {
@@ -379,18 +381,29 @@ document.getElementById("home-profile-banner-input")?.addEventListener("change",
 homeProfileEditor?.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!currentAccount) return;
+
   const trackerUrl = document.getElementById("home-profile-tracker-input").value.trim();
-  const email = document.getElementById("home-profile-email-input").value.trim().toLowerEmail?.() || document.getElementById("home-profile-email-input").value.trim().toLowerCase();
+  const emailInput = document.getElementById("home-profile-email-input");
+  const email = emailInput.value.trim().toLowerCase();
+
   if (!validateTrackerUrl(trackerUrl)) {
     document.getElementById("home-profile-editor-message").textContent = "Enter a valid Breachers Tracker HTTPS player link.";
     return;
   }
+  if (email && !emailInput.validity.valid) {
+    document.getElementById("home-profile-editor-message").textContent = "Enter a valid email address.";
+    return;
+  }
+
   const updated = { ...currentAccount, trackerUrl, email };
-  if (pendingHomeAvatar) updated.avatar = pendingHomeAvatar; else delete updated.avatar;
-  if (pendingHomeBanner) updated.banner = pendingHomeBanner; else delete updated.banner;
+  if (pendingHomeAvatar) updated.avatar = pendingHomeAvatar;
+  else delete updated.avatar;
+  if (pendingHomeBanner) updated.banner = pendingHomeBanner;
+  else delete updated.banner;
+
   const nextAccounts = { ...accounts, [activeName]: updated };
   if (!saveAccounts(nextAccounts)) return;
   window.location.reload();
 });
 
-// Do not block guests with an automatic popup on the home page.
+// Theme switching is handled globally by theme.js.
