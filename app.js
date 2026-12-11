@@ -60,6 +60,8 @@ const controlPanelLink = document.getElementById("control-panel-link");
 const authModal = document.getElementById("auth-modal");
 const authModalClose = document.getElementById("auth-modal-close");
 const continueAsGuestButton = document.getElementById("continue-as-guest");
+const guestQueueView = document.getElementById("guest-queue-view");
+const guestJoinButton = document.getElementById("guest-join-button");
 let pendingAvatar = null;
 let pendingBanner = null;
 
@@ -206,6 +208,8 @@ function renderQueue() {
   joinButton.append(buttonArrow);
   leaveButton.hidden = !myEntry;
   matchReady.hidden = !match;
+  if (guestQueueView) guestQueueView.hidden = Boolean(currentAccount);
+  if (accountView) accountView.hidden = !currentAccount;
 }
 
 function renderStandings(entries = []) {
@@ -291,11 +295,17 @@ function showAuthView(view) {
 }
 
 function openAuthModal(view = "choice") {
-  if (!authModal) return;
+  if (!authModal) return false;
   authModal.hidden = false;
   document.body.classList.add("auth-modal-open");
   showAuthView(view);
+  window.setTimeout(() => {
+    const registerButton = document.getElementById("show-register");
+    if (registerButton) registerButton.focus({ preventScroll: true });
+  }, 0);
+  return true;
 }
+window.openQueueAuth = () => openAuthModal("choice");
 
 function closeAuthModal() {
   if (!authModal) return;
@@ -880,7 +890,7 @@ joinForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!currentAccount) {
     showMessage("Create an account or sign in before joining the queue.");
-    showAuthView("choice");
+    openAuthModal("choice");
     return;
   }
   queue = normalizeQueue(readStorage(QUEUE_KEY, queue));
@@ -937,3 +947,15 @@ renderStandings();
 renderAccount();
 renderCreatedTournaments();
 if (!currentAccount && !isGuest) openAuthModal("choice");
+
+guestJoinButton?.addEventListener("click", () => {
+  openAuthModal("choice");
+});
+
+document.addEventListener("click", (event) => {
+  const queueTrigger = event.target.closest("#guest-join-button, [data-open-auth], .strip-cta");
+  if (!queueTrigger || currentAccount) return;
+
+  event.preventDefault();
+  openAuthModal("choice");
+});

@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Breachers Scrim ORG — Mixed Queue</title>
+    <meta name="theme-color" content="#f5f8ff">
     <link rel="stylesheet" href="styles.css">
     <script src="theme.js"></script>
     <script src="app.js" defer></script>
+    <script src="auth.js" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -42,7 +44,7 @@
           <div class="strip-stat"><strong id="strip-players">00<span>/10</span></strong><span>PLAYERS QUEUED</span></div>
           <div class="strip-stat"><strong>5<span>v</span>5</strong><span>MIXED SCRIM FORMAT</span></div>
           <div class="strip-stat"><strong>ALL<span>IN</span></strong><span>SKILL LEVELS WELCOME</span></div>
-          <a class="strip-cta" href="#queue-panel">Join the lobby <span>↗</span></a>
+          <a class="strip-cta" href="#queue-panel" data-open-auth>Join the lobby <span>↗</span></a>
         </section>
 
         <section class="content-section" id="queue-panel" aria-labelledby="queue-title">
@@ -74,6 +76,11 @@
               <div class="join-card-top"><span class="join-icon">↗</span><span class="card-kicker">YOUR MOVE</span></div>
               <div class="prototype-warning"><strong>LOCAL PROTOTYPE</strong><span>Accounts and queue data stay in this browser. Email is not verified. Don’t reuse a real password.</span></div>
               <div id="auth-views">
+                <div class="guest-queue-view" id="guest-queue-view">
+                  <h3>Ready to play?</h3>
+                  <p>Sign in or create an account to enter the mixed queue.</p>
+                  <button class="button button-primary join-button" id="guest-join-button" type="button" data-open-auth onclick="if (typeof openQueueAuth === 'function') openQueueAuth(); else if (typeof openAuthModal === 'function') openAuthModal('choice')">Join the queue <span>↗</span></button>
+                </div>
                 <div id="account-view" hidden>
                   <div class="auth-form-heading"><h3>Your profile</h3><button class="text-button" id="sign-out" type="button">Sign out</button></div>
                   <div class="account-summary">
