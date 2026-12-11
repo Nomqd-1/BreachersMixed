@@ -1,8 +1,16 @@
 {
   "name": "breachers-scrim-org",
+  "version": "1.0.0",
   "private": true,
+  "description": "Shared account, player, queue, and tournament server for Breachers Scrim ORG",
+  "main": "core-server.js",
   "scripts": {
-    "start": "npm --prefix BreachersScrimORG start",
-    "dev": "npm --prefix BreachersScrimORG start"
+    "start": "node core-server.js",
+    "dev": "node core-server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "express": "^5.1.0",
+    "express-session": "^1.18.1"
   }
 }
