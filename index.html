@@ -205,7 +205,7 @@
                   <form id="join-form" class="queue-join-form">
                     <button class="button button-primary join-button" id="join-button" type="submit">Join the queue <span>↗</span></button>
                   </form>
-                  <button class="leave-button" id="leave-button" type="button" hidden>Leave this queue</button>
+                  <button class="leave-button" id="leave-button" type="button" hidden onclick="if (typeof leaveSharedQueue === 'function') leaveSharedQueue()">Leave this queue</button>
                 </div>
               </div>
               <p class="form-message" id="form-message" role="status" aria-live="polite"></p>

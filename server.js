@@ -201,9 +201,21 @@ app.post("/api/queue/join", (req, res) => {
 app.post("/api/queue/leave", (req, res) => {
   const key = req.session.accountName;
   if (!key) return res.status(401).json({ error: "Sign in first." });
-  data.queue = data.queue.filter((entry) => entry.accountName !== key);
+
+  const before = data.queue.length;
+  data.queue = data.queue.filter((entry) => String(entry.accountName || "").toLowerCase() !== String(key).toLowerCase());
+  if (before !== data.queue.length && data.queue.length < 2) data.match = null;
   writeData(data);
-  res.json({ queue: data.queue });
+  res.json({ queue: data.queue, match: data.match });
+});
+
+app.delete("/api/queue", (req, res) => {
+  const key = req.session.accountName;
+  if (!key) return res.status(401).json({ error: "Sign in first." });
+  data.queue = data.queue.filter((entry) => String(entry.accountName || "").toLowerCase() !== String(key).toLowerCase());
+  if (data.queue.length < 2) data.match = null;
+  writeData(data);
+  res.json({ queue: data.queue, match: data.match });
 });
 
 app.use(express.static(PUBLIC_DIR, { extensions: ["html"] }));

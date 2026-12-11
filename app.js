@@ -928,7 +928,16 @@ joinForm.addEventListener("submit", async (event) => {
 });
 
 leaveButton.addEventListener("click", async () => {
-  if (!currentAccount) return;
+  await leaveSharedQueue();
+});
+
+async function leaveSharedQueue() {
+  if (!currentAccount) {
+    showMessage("Sign in before leaving the queue.");
+    openAuthModal("choice");
+    return;
+  }
+
   try {
     const response = await fetch("/api/queue/leave", {
       method: "POST",
@@ -938,13 +947,25 @@ leaveButton.addEventListener("click", async () => {
     });
     const body = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(body.error || "Could not leave the queue.");
+
     queue = normalizeQueue(body.queue || []);
+    leaveButton.hidden = true;
+    if (joinButton) {
+      joinButton.disabled = false;
+      joinButton.replaceChildren(document.createTextNode("Join the queue"));
+      const arrow = document.createElement("span");
+      arrow.textContent = "↗";
+      joinButton.append(arrow);
+    }
     renderQueue();
     showMessage("You left the shared queue.");
+    await syncQueueFromServer();
   } catch (error) {
     showMessage(error.message);
   }
-});
+}
+
+window.leaveSharedQueue = leaveSharedQueue;
 
 window.addEventListener("storage", (event) => {
   if (event.key === QUEUE_KEY) queue = normalizeQueue(readStorage(QUEUE_KEY, []));

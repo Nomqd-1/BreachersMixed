@@ -96,7 +96,7 @@
                     <p class="email-status" id="email-status"></p>
                   </form>
                   <form id="join-form" class="queue-join-form"><button class="button button-primary join-button" id="join-button" type="submit">Join the queue <span>↗</span></button></form>
-                  <button class="leave-button" id="leave-button" type="button" hidden>Leave this queue</button>
+                  <button class="leave-button" id="leave-button" type="button" hidden onclick="if (typeof leaveSharedQueue === 'function') leaveSharedQueue()">Leave this queue</button>
                 </div>
               </div>
               <div class="join-footnote"><span>✦</span> Prototype only: no secure server or email verification is connected.</div>
